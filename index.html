@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo</title><meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&family=Playfair+Display:wght@600;700&family=Manrope:wght@600;700;800&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script><script src="tema.js"></script>
@@ -22,7 +22,7 @@ var db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),app=document.getElementB
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function brl(v){return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function promo(p){var v=Number(p.preco_promo);return v>0&&v<Number(p.preco)&&(!p.promo_ate||String(p.promo_ate)>=new Date().toISOString().slice(0,10))?v:0}
-function brl2(p){var v=promo(p);return v?'<s style="color:#999;font-weight:400">'+brl(p.preco)+'</s> <b>'+brl(v)+'</b>':brl(p.preco)}
+function brl2(p){var v=promo(p);return v?'<s style="color:var(--mut);font-weight:400">'+brl(p.preco)+'</s> <b>'+brl(v)+'</b>':brl(p.preco)}
 function tams(p){var a=String(p.tamanhos||"U").split(",").map(function(t){return t.trim()}).filter(Boolean),b=a.filter(function(t){return !(p.estoque&&p.estoque[t]===0)});return b.length?b:a}
 function fotos(p){var f=Array.isArray(p.fotos)&&p.fotos.length?p.fotos:(p.foto_url?[p.foto_url]:[]);return f.filter(Boolean)}
 function img(p,i){var f=fotos(p);i=i||0;if(i>=f.length)i=0;return f.length?'<div class="foto"><img src="'+esc(f[i])+'" alt="'+esc(p.nome)+'"></div>':'<div class="foto vazio"></div>'}
@@ -73,7 +73,7 @@ var CUPOM=null,CUPMSG="";
 function cupomHTML(d){var h='<div style="padding:14px 0 0">';
  if(CUPOM)h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem"><span>Cupom <b>'+esc(CUPOM.codigo)+'</b>: -'+brl(d)+'</span><button type="button" id="cpx" style="background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit;font:inherit">Remover</button></div>';
  else h+='<div class="cp-l"><input class="cp-i" id="cpi" placeholder="Cupom de desconto" autocapitalize="characters"><button type="button" class="cp-b" id="cpa">Aplicar</button></div>';
- if(CUPMSG)h+='<p style="margin:6px 0 0;font-size:.85rem;color:#b3261e">'+esc(CUPMSG)+'</p>';
+ if(CUPMSG)h+='<p style="margin:6px 0 0;font-size:.85rem;color:var(--erro)">'+esc(CUPMSG)+'</p>';
  return h+'</div>'}
 function aplicaCupom(){var el=document.getElementById("cpi"),c=(el&&el.value||"").trim().toUpperCase();if(!c)return;var tot=CART.reduce(function(s,x){return s+x.p*x.q},0);
  db.rpc("validar_cupom",{p_codigo:c,p_total:tot,p_loja:LOJAID}).then(function(r){var d=r.data;if(r.error||!d){CUPMSG="Não foi possível validar o cupom agora.";CUPOM=null}else if(!d.ok){CUPMSG=d.msg||"Cupom inválido.";CUPOM=null}else{CUPMSG="";CUPOM={codigo:d.codigo,tipo:d.tipo,valor:Number(d.valor),minimo:Number(d.minimo)||0}}cartUI()},function(){CUPMSG="Não foi possível validar o cupom agora.";cartUI()})}
