@@ -397,6 +397,46 @@ div.lgprev{display:grid;place-items:center;background:var(--sinal);color:var(--o
 
 .cbtns{display:flex;gap:10px;padding:0 18px 18px}.cbtns .pri{flex:1;padding:13px;font-size:1rem}
 .cres .clab{color:var(--mut)}.cres .big{color:var(--atx)}.cres .big.neg,.cres .ruim{color:var(--erro)}
+
+/* ===== bem-vindo animado ===== */
+.bv{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .75s cubic-bezier(.76,0,.24,1)}
+.bv.sai{transform:translateY(-101%)}
+.bv-in{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.bv-lg{position:relative;width:132px;height:132px;margin-bottom:34px;animation:bvlogo .9s cubic-bezier(.2,1.3,.4,1) both}
+.bv-lg img,.bv-lg b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;color:#111;font:800 3rem/1 var(--disp)}
+.bv-ring{position:absolute;inset:-16px;width:calc(100% + 32px);height:calc(100% + 32px);animation:bvgira 16s linear infinite}
+.bv-ring circle{fill:none;stroke:var(--sinal);stroke-width:1.6;stroke-dasharray:2 5;stroke-linecap:round}
+.bv-o{margin:0 0 6px;font:600 1.15rem/1 var(--corpo);color:var(--mut);animation:bvfade .6s .5s both}
+.bv-n{margin:0;font:var(--dw) clamp(2.4rem,9vw,5.5rem)/1.05 var(--disp);text-transform:var(--caps);text-align:center}
+.bv-n .w{display:inline-block;overflow:hidden;padding:.06em .02em}
+.bv-n .w span{display:inline-block;animation:bvsobe .7s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.75s + var(--i)*38ms)}
+.bv-t{width:min(380px,72vw);height:12px;margin-top:8px;overflow:visible}
+.bv-t path{fill:none;stroke:var(--sinal);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke;animation:bvrisca .7s 1.5s cubic-bezier(.6,0,.2,1) both}
+@keyframes bvlogo{from{transform:scale(0) rotate(-25deg);opacity:0}}
+@keyframes bvfade{from{opacity:0;transform:translateY(8px)}}
+@keyframes bvsobe{from{transform:translateY(115%) rotate(7deg)}}
+@keyframes bvrisca{from{stroke-dashoffset:1}}
+@keyframes bvgira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-8px) rotate(-2deg)}}
+
+/* ===== pegada de cartaz: menos "card de app", mais rua ===== */
+:root{--r:6px}
+.box,.kpi,.tel{border:1.5px solid var(--brd);box-shadow:4px 4px 0 var(--line)}
+.kpi{transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--sinal)}
+.cards>.kpi{animation:pop .5s cubic-bezier(.2,1.2,.4,1) both}
+.vend>*{animation:subir .5s cubic-bezier(.2,.8,.2,1) both}
+.vend h1:after{content:"";display:block;width:64px;height:6px;margin-top:10px;background:var(--sinal);transform-origin:left;animation:crescer .5s .2s cubic-bezier(.2,.8,.2,1) both}
+.side .nv{transition:background .15s,color .15s,transform .15s}
+.side .nv:hover{transform:translateX(3px)}
+.side .nv.on{background:var(--sinal);color:var(--onsinal)}
+.side .nv.on svg{stroke:currentColor}
+.side .nv.on:before{display:none}
+.side .nv.on em{background:var(--onsinal);color:var(--sinal)}
+.login{border:2px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--sinal)}
+.login .lado{background-color:var(--sel);background-image:radial-gradient(color-mix(in srgb,var(--sinal) 40%,transparent) 1.2px,transparent 1.4px);background-size:16px 16px}
+.login .lado .lg{animation:flutua 5s ease-in-out infinite}
+.login .lado .ini{border-radius:12px}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -423,7 +463,7 @@ function login(msg){
  $("se").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
  $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else carregar()};
 }
-async function carregar(){await carregaLoja();const r=await db.from("produtos").select("*").order("criado",{ascending:false});if(r.error){login("Sessão expirada. Entre de novo.");return}itens=r.data;await carregaPed();base();aoVivo()}
+async function carregar(){await carregaLoja();boasVindas();const r=await db.from("produtos").select("*").order("criado",{ascending:false});if(r.error){login("Sessão expirada. Entre de novo.");return}itens=r.data;await carregaPed();base();aoVivo()}
 async function carregaLoja(){
  const r=await db.from("lojas").select("*").limit(1);
  LOJAINFO=(r.data&&r.data[0])||null;
@@ -490,9 +530,10 @@ function base(){
  const nv=itens.filter(p=>p.mais_vendido).length,pend=pedidos.filter(o=>o.status==="pendente").length;
  const corpo=aba==="produtos"?`<div class="app${sel!==null?" edit":""}" id="app"><div class="col lista" id="lista"></div><div class="col editor" id="editor"></div><div class="prevcol" id="prevcol"></div></div>`:`<div class="vend" id="vend"></div>`;
  root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand">${LOGO?`<img src="${esc2(LOGO)}" alt="">`:`<div class="lg0">${esc2(String(LOJA).trim().charAt(0).toUpperCase())}</div>`}<span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}${nav("config","cfg","Configurações",null)}<div class="gap"></div><a class="nv" href="/?loja=${LOJAINFO?LOJAINFO.slug:""}" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
- $("sair").onclick=async()=>{await db.auth.signOut();sel=null;login()};
+ $("sair").onclick=async()=>{await db.auth.signOut();try{sessionStorage.removeItem("bv")}catch(e){}sel=null;login()};
  root.querySelectorAll(".side [data-a]").forEach(b=>b.onclick=()=>{if(aba===b.dataset.a)return;aba=b.dataset.a;sel=null;base()});
  if(aba==="produtos"){lista();editor();prev()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="config")configUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="lucro")lucroUI();else if(aba==="calculadora")calcUI();else vendidos();
+ anima();
 }
 function lista(){
  $("lista").innerHTML=`<div class="lh"><h2>Produtos (${itens.length})</h2><input id="busca" placeholder="Buscar produto" value="${esc(busca)}"><select id="fcat"><option value="">Todas as categorias</option>${CATEGORIAS.map(c=>`<option${c===catF?" selected":""}>${esc(c)}</option>`).join("")}</select><button class="pri" id="novo">+ Novo produto</button></div><div id="rows"></div>`;
@@ -929,6 +970,27 @@ ${semCup?`<div class="warn"><b>Falta um passo no Supabase.</b> Cole no SQL Edito
   if(r.error){alert("Erro ao criar o cupom. Rode o SQL mostrado nesta tela.");return}cupons.unshift(r.data);cupomUI()};
  document.querySelectorAll("[data-kt]").forEach(b=>b.onclick=async()=>{const c=cupons.find(x=>x.codigo===b.dataset.kt),r=await db.from("cupons").update({ativo:!c.ativo}).eq("codigo",c.codigo);if(r.error){alert("Erro ao salvar.");return}c.ativo=!c.ativo;cupomUI()});
  document.querySelectorAll("[data-kx]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este cupom?"))return;const r=await db.from("cupons").delete().eq("codigo",b.dataset.kx);if(r.error){alert("Erro ao excluir.");return}cupons=cupons.filter(x=>x.codigo!==b.dataset.kx);cupomUI()});
+}
+function boasVindas(){
+ try{if(sessionStorage.getItem("bv"))return;sessionStorage.setItem("bv","1")}catch(e){}
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const nome=String(LOJA||"").trim(),o=document.createElement("div");let i=0;
+ const letras=nome.split(" ").map(w=>`<span class="w">${[...w].map(c=>`<span style="--i:${i++}">${esc2(c)}</span>`).join("")}</span>`).join(" ");
+ o.className="bv";o.setAttribute("role","status");o.setAttribute("aria-label","Bem-vindo, "+nome);
+ o.innerHTML=`<div class="bv-in" aria-hidden="true"><div class="bv-lg"><svg class="bv-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49"/></svg>${LOGO?`<img src="${esc2(LOGO)}" alt="">`:`<b>${esc2(nome.charAt(0).toUpperCase())}</b>`}</div><p class="bv-o">Bem-vindo,</p><h2 class="bv-n">${letras}</h2><svg class="bv-t" viewBox="0 0 300 12" preserveAspectRatio="none"><path pathLength="1" d="M3 8C50 2 90 11 150 6S260 4 297 7"/></svg></div>`;
+ document.body.appendChild(o);
+ const fim=()=>{if(!o.isConnected||o.classList.contains("sai"))return;o.classList.add("sai");setTimeout(()=>o.remove(),800)};
+ o.onclick=fim;setTimeout(fim,3400);
+}
+function anima(){
+ document.querySelectorAll(".vend>*").forEach((e,i)=>e.style.animationDelay=Math.min(i,8)*60+"ms");
+ document.querySelectorAll(".cards>.kpi").forEach((e,i)=>e.style.animationDelay=(150+i*70)+"ms");
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ document.querySelectorAll(".kpi b").forEach(b=>{
+  const m=b.textContent.trim().match(/^(R\$\s)?(\d[\d.]*(?:,\d+)?)(%?)$/);if(!m)return;
+  const alvo=parseFloat(m[2].replace(/\./g,"").replace(",",".")),dec=(m[2].split(",")[1]||"").length,t0=performance.now();if(!alvo)return;
+  (function f(n){const k=Math.min(1,(n-t0)/900),v=alvo*(1-Math.pow(1-k,3));b.textContent=(m[1]?"R$ ":"")+v.toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3];if(k<1)requestAnimationFrame(f)})(t0);
+ });
 }
 db.auth.getSession().then(r=>r.data.session?carregar():preLoja().then(()=>login()));
 </script></body></html>

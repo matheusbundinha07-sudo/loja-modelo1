@@ -132,3 +132,21 @@ button.cx-c{width:100%}
   .detalhe{grid-template-columns:1fr}
   .info{position:static;max-width:none}
 }
+
+/* ===== movimento ===== */
+@keyframes subir{from{opacity:0;transform:translateY(14px)}}
+@keyframes revela{from{clip-path:inset(0 100% 0 0)}}
+@keyframes fita{to{transform:translateX(-50%)}}
+.aviso{overflow:hidden;white-space:nowrap;padding:0}
+.aviso .fita{display:inline-flex;padding:8px 0;animation:fita 40s linear infinite}
+.aviso:hover .fita{animation-play-state:paused}
+.aviso .fita span{display:inline-flex;align-items:center}
+.aviso .fita span:after{content:"";width:.5em;height:.5em;margin:0 2.2em;background:var(--sinal)}
+.intro.nova h1{animation:revela 1s cubic-bezier(.7,0,.2,1) both}
+.card{animation:subir .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.foto img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .foto img{transform:scale(1.06)}
+.card p b{display:inline-block;transition:transform .2s}
+.card:hover p b{transform:rotate(-3deg) scale(1.06)}
+.aba{transition:color .15s,border-color .15s}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
