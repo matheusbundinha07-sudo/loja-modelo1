@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0b"><title>Mascoto Sport – Painel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&family=Playfair+Display:wght@600;700&family=Manrope:wght@600;700;800&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&family=Playfair+Display:wght@600;700&family=Manrope:wght@600;700;800&family=Fraunces:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script><script src="tema.js"></script>
 <style>
@@ -398,25 +398,6 @@ div.lgprev{display:grid;place-items:center;background:var(--sinal);color:var(--o
 .cbtns{display:flex;gap:10px;padding:0 18px 18px}.cbtns .pri{flex:1;padding:13px;font-size:1rem}
 .cres .clab{color:var(--mut)}.cres .big{color:var(--atx)}.cres .big.neg,.cres .ruim{color:var(--erro)}
 
-/* ===== bem-vindo animado ===== */
-.bv{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .75s cubic-bezier(.76,0,.24,1)}
-.bv.sai{transform:translateY(-101%)}
-.bv-in{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
-.bv-lg{position:relative;width:132px;height:132px;margin-bottom:34px;animation:bvlogo .9s cubic-bezier(.2,1.3,.4,1) both}
-.bv-lg img,.bv-lg b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;color:#111;font:800 3rem/1 var(--disp)}
-.bv-ring{position:absolute;inset:-16px;width:calc(100% + 32px);height:calc(100% + 32px);animation:bvgira 16s linear infinite}
-.bv-ring circle{fill:none;stroke:var(--sinal);stroke-width:1.6;stroke-dasharray:2 5;stroke-linecap:round}
-.bv-o{margin:0 0 6px;font:600 1.15rem/1 var(--corpo);color:var(--mut);animation:bvfade .6s .5s both}
-.bv-n{margin:0;font:var(--dw) clamp(2.4rem,9vw,5.5rem)/1.05 var(--disp);text-transform:var(--caps);text-align:center}
-.bv-n .w{display:inline-block;overflow:hidden;padding:.06em .02em}
-.bv-n .w span{display:inline-block;animation:bvsobe .7s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.75s + var(--i)*38ms)}
-.bv-t{width:min(380px,72vw);height:12px;margin-top:8px;overflow:visible}
-.bv-t path{fill:none;stroke:var(--sinal);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke;animation:bvrisca .7s 1.5s cubic-bezier(.6,0,.2,1) both}
-@keyframes bvlogo{from{transform:scale(0) rotate(-25deg);opacity:0}}
-@keyframes bvfade{from{opacity:0;transform:translateY(8px)}}
-@keyframes bvsobe{from{transform:translateY(115%) rotate(7deg)}}
-@keyframes bvrisca{from{stroke-dashoffset:1}}
-@keyframes bvgira{to{transform:rotate(360deg)}}
 @keyframes flutua{50%{transform:translateY(-8px) rotate(-2deg)}}
 
 /* ===== pegada de cartaz: menos "card de app", mais rua ===== */
@@ -437,6 +418,21 @@ div.lgprev{display:grid;place-items:center;background:var(--sinal);color:var(--o
 .login .lado{background-color:var(--sel);background-image:radial-gradient(color-mix(in srgb,var(--sinal) 40%,transparent) 1.2px,transparent 1.4px);background-size:16px 16px}
 .login .lado .lg{animation:flutua 5s ease-in-out infinite}
 .login .lado .ini{border-radius:12px}
+
+/* ===== boas-vindas: tela cheia, escrita letra por letra ===== */
+.bw{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--atx);cursor:pointer;overflow:hidden;transition:transform .8s cubic-bezier(.76,0,.24,1)}
+.bw.sai{transform:translateY(-101%)}
+.bw-s{position:absolute;left:0;top:50%;width:100%;height:46vh;transform:translateY(-50%)}
+.bw-s path{fill:none;stroke:var(--atx);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke;opacity:.55;animation:bwrisca 1.7s cubic-bezier(.5,0,.2,1) both}
+.bw-t{position:relative;padding:0 20px;text-align:center;font:400 1em/1.05 "Great Vibes","Brush Script MT",cursive}
+.bw-1{font-size:clamp(3.6rem,15vw,10rem)}
+.bw-2{font-size:clamp(3rem,12vw,8rem);margin-top:-.05em}
+.bw-t span{display:inline-block;animation:bwescreve .32s ease-out both}
+.bw-t .bw-3{margin:24px 0 0;padding-left:.6em;font:500 .85rem/1 var(--corpo);letter-spacing:.6em;text-transform:uppercase;color:var(--mut);animation:bwfade .8s both}
+.bw.pre *{animation-play-state:paused!important}
+@keyframes bwrisca{from{stroke-dashoffset:1}}
+@keyframes bwescreve{from{clip-path:inset(-30% 100% -30% -30%)}to{clip-path:inset(-30% -30% -30% -30%)}}
+@keyframes bwfade{from{opacity:0}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -461,9 +457,9 @@ function login(msg){
  const ok=!!window._lojaOk,ini=esc2(ok?String(LOJA).trim().charAt(0).toUpperCase():"P");
  root.innerHTML=`<div class="login"><div class="lado">${LOGO?`<img class="lg" src="${esc2(LOGO)}" alt="">`:`<div class="ini">${ini}</div>`}<h2>${ok?esc2(LOJA):"Painel da loja"}</h2><p>Painel de gestão</p></div><div class="frm"><h1>Entrar</h1><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"><label for="se">Senha</label><input id="se" type="password" autocomplete="current-password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div></div>`;
  $("se").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
- $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else carregar()};
+ $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else{boasVindas(r.data.user);carregar()}};
 }
-async function carregar(){await carregaLoja();boasVindas();const r=await db.from("produtos").select("*").order("criado",{ascending:false});if(r.error){login("Sessão expirada. Entre de novo.");return}itens=r.data;await carregaPed();base();aoVivo()}
+async function carregar(){await carregaLoja();const r=await db.from("produtos").select("*").order("criado",{ascending:false});if(r.error){login("Sessão expirada. Entre de novo.");return}itens=r.data;await carregaPed();base();aoVivo()}
 async function carregaLoja(){
  const r=await db.from("lojas").select("*").limit(1);
  LOJAINFO=(r.data&&r.data[0])||null;
@@ -971,16 +967,18 @@ ${semCup?`<div class="warn"><b>Falta um passo no Supabase.</b> Cole no SQL Edito
  document.querySelectorAll("[data-kt]").forEach(b=>b.onclick=async()=>{const c=cupons.find(x=>x.codigo===b.dataset.kt),r=await db.from("cupons").update({ativo:!c.ativo}).eq("codigo",c.codigo);if(r.error){alert("Erro ao salvar.");return}c.ativo=!c.ativo;cupomUI()});
  document.querySelectorAll("[data-kx]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este cupom?"))return;const r=await db.from("cupons").delete().eq("codigo",b.dataset.kx);if(r.error){alert("Erro ao excluir.");return}cupons=cupons.filter(x=>x.codigo!==b.dataset.kx);cupomUI()});
 }
-function boasVindas(){
- try{if(sessionStorage.getItem("bv"))return;sessionStorage.setItem("bv","1")}catch(e){}
- if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- const nome=String(LOJA||"").trim(),o=document.createElement("div");let i=0;
- const letras=nome.split(" ").map(w=>`<span class="w">${[...w].map(c=>`<span style="--i:${i++}">${esc2(c)}</span>`).join("")}</span>`).join(" ");
- o.className="bv";o.setAttribute("role","status");o.setAttribute("aria-label","Bem-vindo, "+nome);
- o.innerHTML=`<div class="bv-in" aria-hidden="true"><div class="bv-lg"><svg class="bv-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49"/></svg>${LOGO?`<img src="${esc2(LOGO)}" alt="">`:`<b>${esc2(nome.charAt(0).toUpperCase())}</b>`}</div><p class="bv-o">Bem-vindo,</p><h2 class="bv-n">${letras}</h2><svg class="bv-t" viewBox="0 0 300 12" preserveAspectRatio="none"><path pathLength="1" d="M3 8C50 2 90 11 150 6S260 4 297 7"/></svg></div>`;
+async function boasVindas(u){
+ const md=(u&&u.user_metadata)||{},bruto=md.nome||md.name||md.full_name||String((u&&u.email)||"").split("@")[0].replace(/[._\-\d]+/g," ").trim().split(" ")[0]||LOJA||"",
+  nome=bruto.charAt(0).toUpperCase()+bruto.slice(1),t1="Boas-vindas,",a=.8,b=a+t1.length*.07+.2,fim=b+nome.length*.07,
+  L=(t,i0)=>[...t].map((c,k)=>`<span style="animation-delay:${(i0+k*.07).toFixed(2)}s">${c===" "?"&nbsp;":esc2(c)}</span>`).join(""),
+  o=document.createElement("div");
+ o.className="bw pre";o.setAttribute("role","status");o.setAttribute("aria-label","Boas-vindas, "+nome);
+ o.innerHTML=`<svg class="bw-s" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 235C250 235 420 110 600 110S900 250 1200 120"/></svg><div class="bw-t" aria-hidden="true"><div class="bw-1">${L(t1,a)}</div><div class="bw-2">${L(nome,b)}</div><p class="bw-3" style="animation-delay:${(fim+.2).toFixed(2)}s">${esc2(LOJA||"")}</p></div>`;
  document.body.appendChild(o);
- const fim=()=>{if(!o.isConnected||o.classList.contains("sai"))return;o.classList.add("sai");setTimeout(()=>o.remove(),800)};
- o.onclick=fim;setTimeout(fim,3400);
+ try{await Promise.race([document.fonts.load('120px "Great Vibes"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ o.classList.remove("pre");
+ const sai=()=>{if(!o.isConnected||o.classList.contains("sai"))return;o.classList.add("sai");setTimeout(()=>o.remove(),900)};
+ o.onclick=sai;setTimeout(sai,(fim+1.9)*1000);
 }
 function anima(){
  document.querySelectorAll(".vend>*").forEach((e,i)=>e.style.animationDelay=Math.min(i,8)*60+"ms");
