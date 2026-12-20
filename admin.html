@@ -263,7 +263,7 @@ svg[aria-label] rect{transform-box:fill-box;transform-origin:50% 100%;animation:
 .tel:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.12)}
 
 .sec.feito{background:#e6f6ea;border-color:#1b7f3b;color:#1b7f3b}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){:not(.bw):not(.bw *),:not(.bw):not(.bw *):before,:not(.bw):not(.bw *):after{animation:none!important;transition:none!important}}
 
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 18px}.cgrid .full{grid-column:1/-1}.cgrid label{margin-bottom:4px}
 .cmode{display:flex;gap:6px;padding:16px 18px 0}.cmode button{flex:1;padding:9px;border:1px solid #d6d6d1;border-radius:8px;background:#fff}.cmode button.on{background:#111;color:#fff;border-color:#111}
@@ -419,20 +419,55 @@ div.lgprev{display:grid;place-items:center;background:var(--sinal);color:var(--o
 .login .lado .lg{animation:flutua 5s ease-in-out infinite}
 .login .lado .ini{border-radius:12px}
 
-/* ===== boas-vindas: tela cheia, escrita letra por letra ===== */
-.bw{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--atx);cursor:pointer;overflow:hidden;transition:transform .8s cubic-bezier(.76,0,.24,1)}
+
+/* ===== boas-vindas: escrita fluida em tela cheia ===== */
+.bw{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--atx);overflow:hidden;transition:transform .8s cubic-bezier(.76,0,.24,1)}
 .bw.sai{transform:translateY(-101%)}
 .bw-s{position:absolute;left:0;top:50%;width:100%;height:46vh;transform:translateY(-50%)}
-.bw-s path{fill:none;stroke:var(--atx);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke;opacity:.55;animation:bwrisca 1.7s cubic-bezier(.5,0,.2,1) both}
-.bw-t{position:relative;padding:0 20px;text-align:center;font:400 1em/1.05 "Great Vibes","Brush Script MT",cursive}
+.bw-s path{fill:none;stroke:var(--atx);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke;opacity:.5;animation:bwrisca 2.2s cubic-bezier(.5,0,.2,1) both}
+.bw-t{position:relative;padding:0 20px;text-align:center;font:400 1em/1.1 "Great Vibes","Brush Script MT",cursive}
 .bw-1{font-size:clamp(3.6rem,15vw,10rem)}
 .bw-2{font-size:clamp(3rem,12vw,8rem);margin-top:-.05em}
-.bw-t span{display:inline-block;animation:bwescreve .32s ease-out both}
-.bw-t .bw-3{margin:24px 0 0;padding-left:.6em;font:500 .85rem/1 var(--corpo);letter-spacing:.6em;text-transform:uppercase;color:var(--mut);animation:bwfade .8s both}
+.bw-t .e{display:inline-block;white-space:nowrap;padding:.14em .22em;-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;animation:bwescreve both cubic-bezier(.35,.1,.4,1)}
+.bw-t .bw-3{margin:18px 0 0;padding-left:.6em;font:500 .85rem/1 var(--corpo);letter-spacing:.6em;text-transform:uppercase;color:var(--mut);animation:bwfade .8s both}
+.bw-go{margin-top:34px;padding:16px 44px;border:0;background:var(--sinal);color:var(--onsinal);font:var(--dw) 1.3rem/1 var(--disp);text-transform:var(--caps);letter-spacing:.05em;box-shadow:5px 5px 0 var(--atx);animation:bwfade .7s both;transition:transform .15s,box-shadow .15s}
+.bw-go:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--atx)}
 .bw.pre *{animation-play-state:paused!important}
 @keyframes bwrisca{from{stroke-dashoffset:1}}
-@keyframes bwescreve{from{clip-path:inset(-30% 100% -30% -30%)}to{clip-path:inset(-30% -30% -30% -30%)}}
-@keyframes bwfade{from{opacity:0}}
+@keyframes bwescreve{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes bwfade{from{opacity:0;visibility:hidden}}
+@keyframes corre{to{transform:translateX(-50%)}}
+@keyframes trp{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--sinal) 60%,transparent)}to{box-shadow:0 0 0 12px transparent}}
+
+/* ===== login ===== */
+.login{max-width:none;width:100%;min-height:100vh;margin:0;border:0;border-radius:0;box-shadow:none;grid-template-columns:1.1fr 1fr;background:var(--bg)}
+.login .lado{position:relative;overflow:hidden;background:var(--sinal);background-image:none;border:0;gap:14px}
+.login .lado>:not(.fundo){position:relative;z-index:1}
+.fundo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.fx{width:max-content;white-space:nowrap;font:800 clamp(3.4rem,9vw,7rem)/1 var(--disp);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--onsinal) 28%,transparent);animation:corre 60s linear infinite}
+.fx.inv{animation-direction:reverse}
+.login .lado .lg{width:min(230px,42%);height:auto;aspect-ratio:1;border:4px solid var(--onsinal);box-shadow:8px 8px 0 var(--onsinal);animation:flutua 5s ease-in-out infinite}
+.login .lado h2{color:var(--onsinal);font-size:clamp(2rem,4vw,3.2rem)}
+.login .lado p{color:color-mix(in srgb,var(--onsinal) 70%,transparent)}
+.login .lado .ini{background:var(--onsinal);color:var(--sinal);border-radius:12px}
+.login .frm{width:100%;max-width:460px;margin:0 auto;padding:48px 32px}
+.login .frm>*{animation:subir .6s cubic-bezier(.2,.8,.2,1) both}
+.login .frm h1{font-size:clamp(2.6rem,5vw,3.8rem);margin:0 0 6px}
+.login .frm .sub2{margin:0 0 18px;color:var(--mut)}
+.login .frm input{border:0;border-bottom:2px solid var(--brd);border-radius:0;background:transparent;padding:12px 0;box-shadow:none}
+.login .frm input:focus-visible{border-bottom-color:var(--sinal);box-shadow:0 2px 0 var(--sinal)}
+.login .frm .pri{border-radius:0;padding:16px;font:var(--dw) 1.2rem/1 var(--disp);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:700px){.login{grid-template-columns:1fr}.login .lado{min-height:34vh;padding:28px 20px}.login .frm{padding:28px 22px}}
+
+/* ===== tutorial ===== */
+.tr{position:fixed;right:24px;bottom:24px;z-index:90;width:min(380px,calc(100% - 32px));padding:20px;background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--sinal)}
+.tr>*{animation:subir .35s both}
+.tr small{color:var(--mut);font-weight:600}
+.tr h3{margin:4px 0 8px;font:var(--dw) 1.7rem/1.05 var(--disp);text-transform:var(--caps)}
+.tr p{margin:0 0 16px;line-height:1.5}
+.tr-b{display:flex;justify-content:space-between;align-items:center;gap:8px}.tr-b span{display:flex;gap:8px}
+.tr-on{outline:3px solid var(--sinal);outline-offset:2px;animation:trp 1.2s infinite}
+@media(max-width:760px){.tr{right:16px;bottom:76px}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -455,7 +490,7 @@ const tams=s=>String(s||"").split(",").map(t=>t.trim()).filter(Boolean);
 
 function login(msg){
  const ok=!!window._lojaOk,ini=esc2(ok?String(LOJA).trim().charAt(0).toUpperCase():"P");
- root.innerHTML=`<div class="login"><div class="lado">${LOGO?`<img class="lg" src="${esc2(LOGO)}" alt="">`:`<div class="ini">${ini}</div>`}<h2>${ok?esc2(LOJA):"Painel da loja"}</h2><p>Painel de gestão</p></div><div class="frm"><h1>Entrar</h1><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"><label for="se">Senha</label><input id="se" type="password" autocomplete="current-password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div></div>`;
+ root.innerHTML=`<div class="login"><div class="lado">${fundo()}${LOGO?`<img class="lg" src="${esc2(LOGO)}" alt="">`:`<div class="ini">${ini}</div>`}<h2>${ok?esc2(LOJA):"Painel da loja"}</h2><p>Painel de gestão</p></div><div class="frm"><h1>Entrar</h1><p class="sub2">Acesse o painel da sua loja.</p><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"><label for="se">Senha</label><input id="se" type="password" autocomplete="current-password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div></div>`;
  $("se").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
  $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else{boasVindas(r.data.user);carregar()}};
 }
@@ -470,7 +505,7 @@ function configUI(){
  const l=LOJAINFO,v=$("vend");
  if(!l){v.innerHTML=`<h1>Configurações</h1><div class="warn">Seu login ainda não está ligado a nenhuma loja. Fale com o suporte.</div>`;return}
  const link=location.origin+"/?loja="+l.slug;
- v.innerHTML=`<h1>Configurações da loja</h1><p class="sub">Mude aqui o nome, a logo, o tema e o WhatsApp. As mudanças aparecem no link da sua loja.</p>
+ v.innerHTML=`<h1>Configurações da loja</h1><p class="sub">Mude aqui o nome, a logo, o tema e o WhatsApp. As mudanças aparecem no link da sua loja.</p><button class="sec" id="vt" type="button">Ver tutorial do painel</button>
 <div class="box"><h2>Link da sua loja<small>é este que você divulga para seus clientes</small></h2><div class="fld"><input id="cl" readonly value="${esc(link)}"><div class="vr" style="margin:10px 0 18px"><button class="pri" id="cc" type="button">Copiar link</button></div></div></div>
 <div class="box"><h2>Dados da loja</h2>
 <div class="fld"><label for="cn">Nome da loja</label><input id="cn" maxlength="40" value="${esc(l.nome)}"></div>
@@ -483,6 +518,7 @@ function configUI(){
 <div class="fld" style="padding-bottom:18px"><button class="pri" id="cs" type="button">Salvar</button><p id="cm" class="msg" role="status" style="margin:10px 0 0"></p></div></div>`;
  document.querySelectorAll(".tm").forEach(b=>b.onclick=()=>{$("cco").value=b.dataset.c;document.querySelectorAll(".tm").forEach(x=>x.setAttribute("aria-pressed",x===b));window.COR=b.dataset.c;if(window.previaTema)previaTema()});
  $("cc").onclick=()=>{const i=$("cl");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}$("cc").textContent="Link copiado"};
+ $("vt").onclick=()=>tourPainel();
  $("cs").onclick=async()=>{
   const m=$("cm"),b=$("cs"),err=t=>{m.className="msg err";m.textContent=t;b.disabled=false};
   const nome=$("cn").value.trim(),slug=$("csl").value.trim().toLowerCase(),zap=$("cz").value.replace(/\D/g,""),ig=$("ci").value.replace("@","").trim(),f=$("clf").files[0];
@@ -967,18 +1003,27 @@ ${semCup?`<div class="warn"><b>Falta um passo no Supabase.</b> Cole no SQL Edito
  document.querySelectorAll("[data-kt]").forEach(b=>b.onclick=async()=>{const c=cupons.find(x=>x.codigo===b.dataset.kt),r=await db.from("cupons").update({ativo:!c.ativo}).eq("codigo",c.codigo);if(r.error){alert("Erro ao salvar.");return}c.ativo=!c.ativo;cupomUI()});
  document.querySelectorAll("[data-kx]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este cupom?"))return;const r=await db.from("cupons").delete().eq("codigo",b.dataset.kx);if(r.error){alert("Erro ao excluir.");return}cupons=cupons.filter(x=>x.codigo!==b.dataset.kx);cupomUI()});
 }
-async function boasVindas(u){
+function fundo(){const n=String(LOJA||"").toUpperCase(),t=esc2((n+" ").repeat(Math.ceil(120/(n.length+1))));return `<div class="fundo" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<div class="fx${i%2?" inv":""}">${t}</div>`).join("")}</div>`}
+const PASSOS=[["","Vamos conhecer o painel","Em poucos passos mostro onde fica cada coisa. Leva menos de um minuto."],["inicio","Início","O resumo do dia: vendas, pedidos pendentes, lucro do mês e o que está acabando no estoque."],["produtos","Produtos","Cadastre suas peças com fotos, preço, tamanhos e quantidade em estoque. A primeira foto vira a capa na loja."],["caixa","Caixa","Vendeu na loja física? Registre aqui no lugar do caderno. A venda entra no lucro sozinha."],["pedidos","Vendas","Os pedidos que os clientes mandam pelo WhatsApp chegam aqui. Toque em ✅ quando fechar e em ❌ se não deu certo."],["lucro","Lucro","Veja quanto entrou, quanto custou e quanto sobrou. Cadastre o custo de cada peça para o cálculo ficar certo."],["promo","Promoções","Crie preços promocionais e cupons de desconto para atrair clientes."],["config","Configurações","Comece por aqui: coloque o WhatsApp, a logo e escolha o tema. Lá também está o link da sua loja para divulgar."]];
+function tourPainel(){
+ let i=0;const c=document.createElement("div");c.className="tr";c.setAttribute("role","dialog");document.body.appendChild(c);
+ const lim=()=>document.querySelectorAll(".tr-on").forEach(e=>e.classList.remove("tr-on")),fim=()=>{lim();c.remove()},
+ passo=()=>{const p=PASSOS[i],n=document.querySelector('.side [data-a="'+p[0]+'"]');lim();if(n)n.classList.add("tr-on");
+  c.innerHTML=`<small>${i+1} de ${PASSOS.length}</small><h3>${p[1]}</h3><p>${p[2]}</p><div class="tr-b"><button class="sec" id="trp">Pular</button><span>${i?`<button class="sec" id="tra">Voltar</button>`:""}<button class="pri" id="trn">${i===PASSOS.length-1?"Começar":"Próximo"}</button></span></div>`;
+  $("trp").onclick=fim;if($("tra"))$("tra").onclick=()=>{i--;passo()};$("trn").onclick=()=>{if(++i>=PASSOS.length)fim();else passo()}};
+ passo();
+}
+function boasVindas(u){
  const md=(u&&u.user_metadata)||{},bruto=md.nome||md.name||md.full_name||String((u&&u.email)||"").split("@")[0].replace(/[._\-\d]+/g," ").trim().split(" ")[0]||LOJA||"",
-  nome=bruto.charAt(0).toUpperCase()+bruto.slice(1),t1="Boas-vindas,",a=.8,b=a+t1.length*.07+.2,fim=b+nome.length*.07,
-  L=(t,i0)=>[...t].map((c,k)=>`<span style="animation-delay:${(i0+k*.07).toFixed(2)}s">${c===" "?"&nbsp;":esc2(c)}</span>`).join(""),
-  o=document.createElement("div");
+  nome=bruto.charAt(0).toUpperCase()+bruto.slice(1),t1="Boas-vindas,",a=.9,d1=t1.length*.11,b=a+d1+.2,d2=Math.max(.8,nome.length*.14),fimT=b+d2,o=document.createElement("div");
  o.className="bw pre";o.setAttribute("role","status");o.setAttribute("aria-label","Boas-vindas, "+nome);
- o.innerHTML=`<svg class="bw-s" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 235C250 235 420 110 600 110S900 250 1200 120"/></svg><div class="bw-t" aria-hidden="true"><div class="bw-1">${L(t1,a)}</div><div class="bw-2">${L(nome,b)}</div><p class="bw-3" style="animation-delay:${(fim+.2).toFixed(2)}s">${esc2(LOJA||"")}</p></div>`;
+ o.innerHTML=`<svg class="bw-s" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 235C250 235 420 110 600 110S900 250 1200 120"/></svg><div class="bw-t"><div class="bw-1" aria-hidden="true"><span class="e" style="animation-duration:${d1.toFixed(2)}s;animation-delay:${a}s">${t1}</span></div><div class="bw-2" aria-hidden="true"><span class="e" style="animation-duration:${d2.toFixed(2)}s;animation-delay:${b.toFixed(2)}s">${esc2(nome)}</span></div><p class="bw-3" style="animation-delay:${(fimT+.1).toFixed(2)}s">${esc2(LOJA||"")}</p><button class="bw-go" id="bwgo" type="button" style="animation-delay:${(fimT+.6).toFixed(2)}s">Continuar</button></div>`;
  document.body.appendChild(o);
- try{await Promise.race([document.fonts.load('120px "Great Vibes"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
- o.classList.remove("pre");
- const sai=()=>{if(!o.isConnected||o.classList.contains("sai"))return;o.classList.add("sai");setTimeout(()=>o.remove(),900)};
- o.onclick=sai;setTimeout(sai,(fim+1.9)*1000);
+ Promise.race([document.fonts.load('120px "Great Vibes"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>o.classList.remove("pre"));
+ const k="tour-"+((u&&u.id)||"x");let ja=1;try{ja=localStorage.getItem(k)}catch(e){}
+ const ir=()=>{if(o.classList.contains("sai"))return;document.removeEventListener("keydown",tecla);o.classList.add("sai");setTimeout(()=>{o.remove();if(!ja){try{localStorage.setItem(k,"1")}catch(e){}tourPainel()}},850)},
+ tecla=e=>{if(e.key==="Enter"&&!o.classList.contains("pre")){e.preventDefault();ir()}};
+ $("bwgo").onclick=ir;document.addEventListener("keydown",tecla);
 }
 function anima(){
  document.querySelectorAll(".vend>*").forEach((e,i)=>e.style.animationDelay=Math.min(i,8)*60+"ms");
