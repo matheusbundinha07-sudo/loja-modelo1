@@ -58,7 +58,7 @@ function aplica(real){
 }
 window.aplicaTema=function(){aplica(true)};
 window.previaTema=function(){aplica(false)};
-document.title=document.title.replace(/Mascoto Sport|Sua loja/g,window.LOJA||"Loja");
+document.title=document.title.replace(/Sua loja/g,window.LOJA||"Loja");
 document.addEventListener("DOMContentLoaded",function(){aplica(false)});
 if(cache)aplica(false);
 })();

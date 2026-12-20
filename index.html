@@ -138,7 +138,7 @@ function prod(p){
 document.addEventListener("keydown",function(e){if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&app.querySelector(".gal .gs")&&!document.getElementById("cx").classList.contains("on")&&!/INPUT|TEXTAREA/.test(e.target.tagName||""))window._go(e.key==="ArrowLeft"?-1:1)});
 function rota(){var id=location.hash.slice(1),p=P.filter(function(x){return x.id===id})[0];if(p){tam=null;fi=0;prod(p)}else lista();scrollTo(0,0)}
 db.rpc("loja_publica",{p_slug:SLUG}).then(function(x){
- if(x.error||!x.data){console.error(x.error);app.innerHTML="<p style='padding:24px 8px'>Loja não encontrada. Confira o link.<br><small style='color:var(--mut)'>Procurei pela loja \""+esc(SLUG)+"\""+(x.error?" · "+esc(x.error.message):"")+"</small></p>";return null}
+ if(x.error||!x.data){console.error(x.error);app.innerHTML="<p style='padding:24px 8px'>"+(SLUG?"Loja não encontrada. Confira o link.":"Nenhuma loja selecionada. Use o link completo da sua loja, que termina com ?loja=nome-da-loja.")+"<br><small style='color:var(--mut)'>Procurei pela loja \""+esc(SLUG)+"\""+(x.error?" · "+esc(x.error.message):"")+"</small></p>";return null}
  var L=x.data;LOJAID=L.id;LOJA=L.nome;WHATSAPP=L.whatsapp||"";if(L.cor)COR=L.cor;if(L.logo_url)LOGO_URL=L.logo_url;pinta();
  return db.from("produtos").select("*").eq("ativo",true).eq("loja_id",LOJAID).order("criado",{ascending:false})
 }).then(function(r){
