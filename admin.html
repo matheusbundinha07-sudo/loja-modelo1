@@ -315,8 +315,8 @@ var CATEGORIAS=["Camisetas","Bonés","Bermudas","Moletons","Calças","Jaquetas",
 var TAMANHOS=["PP","P","M","G","GG","XG","Único","36","38","40","42","44","46"];
 var VARIEDADES={"Camisetas":["Malhas Peruanas","Times","Oversized"]};
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const LOGO=window.LOGO_URL||"logo.png";
-var itens=[],aba="inicio",sel=null,busca="",d={},urlNova=null,aviso="";
+let LOGO=window.LOGO_URL||"logo.png";
+var LOJAINFO=null,itens=[],aba="inicio",sel=null,busca="",d={},urlNova=null,aviso="";
 var pedidos=[],custos={},semPed=false,fPed="pendente",per="30",despesas=[],semDesp=false,catF="",descL="",recL="";const LIM=2;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -329,7 +329,44 @@ function login(msg){
  $("se").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
  $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else carregar()};
 }
-async function carregar(){const r=await db.from("produtos").select("*").order("criado",{ascending:false});if(r.error){login("Sessão expirada. Entre de novo.");return}itens=r.data;await carregaPed();base();aoVivo()}
+async function carregar(){await carregaLoja();const r=await db.from("produtos").select("*").order("criado",{ascending:false});if(r.error){login("Sessão expirada. Entre de novo.");return}itens=r.data;await carregaPed();base();aoVivo()}
+async function carregaLoja(){
+ const r=await db.from("lojas").select("*").limit(1);
+ LOJAINFO=(r.data&&r.data[0])||null;
+ if(LOJAINFO){aplicaLoja(LOJAINFO);if(!LOJAINFO.whatsapp&&!window._cfgVisto){aba="config";window._cfgVisto=1}}
+}
+function aplicaLoja(l){LOJA=l.nome;LOGO=l.logo_url||"logo.png";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
+function configUI(){
+ const l=LOJAINFO,v=$("vend");
+ if(!l){v.innerHTML=`<h1>Configurações</h1><div class="warn">Seu login ainda não está ligado a nenhuma loja. Fale com o suporte.</div>`;return}
+ const link=location.origin+"/?loja="+l.slug;
+ v.innerHTML=`<h1>Configurações da loja</h1><p class="sub">Mude aqui o nome, a logo, a cor e o WhatsApp. As mudanças aparecem no link da sua loja.</p>
+<div class="box"><h2>Link da sua loja<small>é este que você divulga para seus clientes</small></h2><div class="fld"><input id="cl" readonly value="${esc(link)}"><div class="vr" style="margin:10px 0 18px"><button class="pri" id="cc" type="button">Copiar link</button></div></div></div>
+<div class="box"><h2>Dados da loja</h2>
+<div class="fld"><label for="cn">Nome da loja</label><input id="cn" maxlength="40" value="${esc(l.nome)}"></div>
+<div class="fld"><label for="clf">Logo (imagem de até 2 MB)</label><div class="vr"><img src="${esc(l.logo_url||"logo.png")}" alt="" style="width:56px;height:56px;object-fit:contain"><input id="clf" type="file" accept="image/*"></div></div>
+<div class="fld"><label for="cco">Cor principal</label><input id="cco" type="color" value="${esc(l.cor||"#c9a24a")}" style="width:80px;height:44px;padding:2px"></div>
+<div class="fld"><label for="cz">WhatsApp (com 55 e DDD)</label><input id="cz" inputmode="numeric" placeholder="5532999999999" value="${esc(l.whatsapp||"")}"></div>
+<div class="fld"><label for="ci">Instagram (sem @)</label><input id="ci" maxlength="40" value="${esc(l.instagram||"")}"></div>
+<div class="fld"><label for="csl">Nome do link (só letras minúsculas, números e hífen)</label><input id="csl" maxlength="40" value="${esc(l.slug)}"><p class="sub" style="margin:6px 0 0">Se você mudar, o link antigo deixa de funcionar.</p></div>
+<div class="fld" style="padding-bottom:18px"><button class="pri" id="cs" type="button">Salvar</button><p id="cm" class="msg" role="status" style="margin:10px 0 0"></p></div></div>`;
+ $("cc").onclick=()=>{const i=$("cl");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}$("cc").textContent="Link copiado"};
+ $("cs").onclick=async()=>{
+  const m=$("cm"),b=$("cs"),err=t=>{m.className="msg err";m.textContent=t;b.disabled=false};
+  const nome=$("cn").value.trim(),slug=$("csl").value.trim().toLowerCase(),zap=$("cz").value.replace(/\D/g,""),ig=$("ci").value.replace("@","").trim(),f=$("clf").files[0];
+  if(!nome)return err("Digite o nome da loja.");
+  if(!/^[a-z0-9-]{3,40}$/.test(slug))return err("O nome do link precisa ter de 3 a 40 letras minúsculas, números ou hífen.");
+  if(zap&&zap.length<12)return err("WhatsApp incompleto. Use 55 + DDD + número.");
+  if(f&&f.size>2e6)return err("A logo passou de 2 MB.");
+  b.disabled=true;m.className="msg";m.textContent="Salvando...";
+  let logo=l.logo_url||null;
+  if(f){const n="logos/"+l.id+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");const u=await db.storage.from("fotos").upload(n,f);if(u.error)return err("Erro ao enviar a logo.");logo=db.storage.from("fotos").getPublicUrl(n).data.publicUrl}
+  const r=await db.from("lojas").update({nome:nome,slug:slug,cor:$("cco").value,whatsapp:zap||null,instagram:ig||null,logo_url:logo}).eq("id",l.id).select().single();
+  if(r.error)return err(r.error.code==="23505"?"Esse nome de link já está em uso. Escolha outro.":"Não foi possível salvar. Tente de novo.");
+  LOJAINFO=r.data;aplicaLoja(r.data);base();
+  const m2=$("cm");if(m2){m2.style.color="#59d98a";m2.textContent="Salvo."}
+ };
+}
 async function carregaPed(){
  const a=await db.from("pedidos").select("*").order("criado",{ascending:false}).limit(2000);
  const c=await db.from("custos").select("*");
@@ -349,15 +386,16 @@ const IC={
  promo:'<svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
  calc:'<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
+ cfg:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
  sair:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'};
 function nav(a,ic,txt,n){return `<button class="nv${aba===a?" on":""}" data-a="${a}" title="${txt}"${aba===a?' aria-current="page"':""}>${IC[ic]}<span>${txt}</span>${n!=null?`<em>${n}</em>`:""}</button>`}
 function base(){
  const nv=itens.filter(p=>p.mais_vendido).length,pend=pedidos.filter(o=>o.status==="pendente").length;
  const corpo=aba==="produtos"?`<div class="app${sel!==null?" edit":""}" id="app"><div class="col lista" id="lista"></div><div class="col editor" id="editor"></div><div class="prevcol" id="prevcol"></div></div>`:`<div class="vend" id="vend"></div>`;
- root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand"><img src="${LOGO}" alt="${LOJA}"><span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}<div class="gap"></div><a class="nv" href="/" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
+ root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand"><img src="${LOGO}" alt="${LOJA}"><span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}${nav("config","cfg","Configurações",null)}<div class="gap"></div><a class="nv" href="/?loja=${LOJAINFO?LOJAINFO.slug:""}" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
  $("sair").onclick=async()=>{await db.auth.signOut();sel=null;login()};
  root.querySelectorAll(".side [data-a]").forEach(b=>b.onclick=()=>{if(aba===b.dataset.a)return;aba=b.dataset.a;sel=null;base()});
- if(aba==="produtos"){lista();editor();prev()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="lucro")lucroUI();else if(aba==="calculadora")calcUI();else vendidos();
+ if(aba==="produtos"){lista();editor();prev()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="config")configUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="lucro")lucroUI();else if(aba==="calculadora")calcUI();else vendidos();
 }
 function lista(){
  $("lista").innerHTML=`<div class="lh"><h2>Produtos (${itens.length})</h2><input id="busca" placeholder="Buscar produto" value="${esc(busca)}"><select id="fcat"><option value="">Todas as categorias</option>${CATEGORIAS.map(c=>`<option${c===catF?" selected":""}>${esc(c)}</option>`).join("")}</select><button class="pri" id="novo">+ Novo produto</button></div><div id="rows"></div>`;
