@@ -52,7 +52,7 @@ function aplica(real){
  if(document.head&&!st.parentNode)document.head.appendChild(st);
  var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",t.bg);
  var ic=document.querySelector('link[rel="icon"]');if(!ic){ic=document.createElement("link");ic.rel="icon";document.head.appendChild(ic)}
- ic.removeAttribute("type");ic.href=window.LOGO_URL||"logo.png";
+ if(window.LOGO_URL){ic.removeAttribute("type");ic.href=window.LOGO_URL}else{var ch=String(window.LOJA||"").trim().charAt(0).toUpperCase();if(!/[A-Z0-9À-Ý]/.test(ch))ch="L";ic.type="image/svg+xml";ic.href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="'+t.acc+'"/><text x="32" y="45" font-size="38" font-weight="700" text-anchor="middle" font-family="Georgia,serif" fill="'+t.on+'">'+ch+'</text></svg>')}
  document.querySelectorAll("[data-loja]").forEach(function(e){e.textContent=window.LOJA||""});
  if(real){try{localStorage.setItem(chave,cor)}catch(e){}mostra()}
 }

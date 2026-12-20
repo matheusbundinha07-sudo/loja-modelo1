@@ -468,6 +468,42 @@ div.lgprev{display:grid;place-items:center;background:var(--sinal);color:var(--o
 .tr-b{display:flex;justify-content:space-between;align-items:center;gap:8px}.tr-b span{display:flex;gap:8px}
 .tr-on{outline:3px solid var(--sinal);outline-offset:2px;animation:trp 1.2s infinite}
 @media(max-width:760px){.tr{right:16px;bottom:76px}}
+
+/* ===== visual editorial: menos "card de app", mais revista ===== */
+.main{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.side{background:var(--ink);border-right:0;padding:24px 14px}
+.brand{color:var(--bg);font-size:1.35rem;border-bottom:1px solid color-mix(in srgb,var(--bg) 20%,transparent)}
+.brand img,.brand .lg0{width:50px;height:50px;border-radius:50%}
+.side .nv{color:color-mix(in srgb,var(--bg) 65%,transparent);border-radius:0;padding:11px 14px}
+.side .nv:hover{background:color-mix(in srgb,var(--bg) 12%,transparent);color:var(--bg)}
+.side .nv.on{background:var(--sinal);color:var(--onsinal)}
+.side .nv em{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg)}
+.side .nv.on em{background:var(--onsinal);color:var(--sinal)}
+.vend{max-width:1120px;padding:48px clamp(20px,4vw,64px) 72px}
+.vend h1{font-size:clamp(2.8rem,6vw,5rem);line-height:.95;margin-bottom:12px}
+.vend h1:after{width:96px;height:8px;margin-top:16px}
+.vend .sub{font-size:1.05rem;max-width:56ch;margin-bottom:34px}
+.box{border:0;border-top:3px solid var(--ink);border-radius:0;box-shadow:none;margin-bottom:36px}
+.box>h2,.lh h2{font:var(--dw) 1.55rem/1.05 var(--disp);text-transform:var(--caps);padding:20px 22px 16px}
+.box>h2 small{margin-left:10px;font:400 .9rem var(--corpo);text-transform:none}
+.kpi{border:0;border-left:5px solid var(--sinal);border-radius:0;box-shadow:none}
+.kpi:hover{transform:none;box-shadow:none;background:var(--hov)}
+.kpi b{font-size:2.4rem}
+label{color:var(--ink);font-size:.85rem;font-weight:700}
+input:not([type=checkbox]):not([type=file]):not([type=radio]):not([type=hidden]),select,textarea{border:0;border-bottom:2px solid var(--brd);border-radius:0;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:13px 14px;box-shadow:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible{border-bottom-color:var(--sinal);box-shadow:0 2px 0 var(--sinal)}
+.pri{border-radius:0;padding:13px 24px;letter-spacing:.02em;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.pri:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink);filter:none}
+.pri:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.sec,.seg button,.cmode button,.chips span,.ltam button,.tm,.step button,.kp button{border-radius:0}
+.tm{border-width:2px}
+.cfg .box{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:44px;padding-bottom:12px}
+.cfg .box>h2{grid-column:1;grid-row:1/span 30;align-self:start;padding:22px 0 0 22px}
+.cfg .box>h2 small{display:block;margin:8px 0 0}
+.cfg .box>*:not(h2){grid-column:2;padding-left:0;padding-right:22px;margin-top:22px}
+.cfg .temas{padding:0 22px 8px 0}
+.cfg #vt{margin:-10px 0 34px}
+@media(max-width:900px){.cfg .box{display:block}.cfg .box>h2{padding:22px 22px 0}.cfg .box>*:not(h2){padding-left:22px}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -502,7 +538,7 @@ async function carregaLoja(){
 }
 function aplicaLoja(l){window._lojaOk=true;LOJA=l.nome;LOGO=l.logo_url||"";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
 function configUI(){
- const l=LOJAINFO,v=$("vend");
+ const l=LOJAINFO,v=$("vend");v.className="vend cfg";
  if(!l){v.innerHTML=`<h1>Configurações</h1><div class="warn">Seu login ainda não está ligado a nenhuma loja. Fale com o suporte.</div>`;return}
  const link=location.origin+"/?loja="+l.slug;
  v.innerHTML=`<h1>Configurações da loja</h1><p class="sub">Mude aqui o nome, a logo, o tema e o WhatsApp. As mudanças aparecem no link da sua loja.</p><button class="sec" id="vt" type="button">Ver tutorial do painel</button>

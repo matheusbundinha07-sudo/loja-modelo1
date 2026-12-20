@@ -1,6 +1,6 @@
 // ===== VALORES PADRÃO (a identidade real de cada loja fica no banco, em Configurações do painel) =====
 var LOJA = "Quebrada Beckas";
-var LOGO_URL = "logo.png";      // arquivo da logo (png/svg) na mesma pasta
+var LOGO_URL = "";              // vazio: cada loja usa a logo que enviar em Configurações
 var COR = "#c9a24a";            // cor principal (dourado). Ex.: #1e88e5 azul, #c4161c vermelho
 var INSTAGRAM = "";
 var LOJA_PADRAO = "quebrada-beckas"; // loja aberta quando o link não tem ?loja=
