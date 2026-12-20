@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0b"><title>Mascoto Sport – Painel</title><link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0b"><title>Mascoto Sport – Painel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="tema.js"></script>
 <style>
 :root{--bg:#f5f5f3;--ink:#111;--mut:#777772;--line:#e6e6e3;--pap:#efefec;--sinal:#ffd400;--disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif}
 *{box-sizing:border-box}
@@ -272,12 +272,12 @@ svg[aria-label] rect{transform-box:fill-box;transform-origin:50% 100%;animation:
 @media(max-width:560px){.cgrid{grid-template-columns:1fr}}
 
 /* ===== Tema Mascoto: preto e dourado ===== */
-:root{--bg:#0b0b0b;--ink:#f3ead2;--mut:#a09479;--line:#2b2518;--pap:#1b170e;--sinal:#c9a24a;--ouro:#c9a24a;--ouro2:#e9c872}
+:root{--bg:#0b0b0b;--ink:#f3ead2;--mut:#a09479;--line:#2b2518;--pap:#1b170e;--sinal:#c9a24a;--ouro:#c9a24a;--ouro2:#e9c872;--ouro3:#b98a2e}
 body{background:var(--bg);color:var(--ink)}
 input,select,textarea{background:#15120b;border-color:#3a3220;color:var(--ink)}
 input::placeholder,textarea::placeholder{color:#6d6450}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline-color:var(--ouro2)}
-.pri{background:linear-gradient(#e9c872,#b98a2e);color:#111;border-color:#b98a2e}
+.pri{background:linear-gradient(var(--ouro2),var(--ouro3));color:#111;border-color:var(--ouro3)}
 .sec{background:#15120b;color:var(--ink);border-color:#3a3220}
 .side,.col,.edhead,.barra,.kpi,.box,.login,.tel{background:#110f09}
 .side{border-color:var(--line)}
@@ -314,7 +314,8 @@ var db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),root=document.getElement
 var CATEGORIAS=["Camisetas","Bonés","Bermudas","Moletons","Calças","Jaquetas","Camisas","Blusas","Vestidos","Saias","Acessórios"];
 var TAMANHOS=["PP","P","M","G","GG","XG","Único","36","38","40","42","44","46"];
 var VARIEDADES={"Camisetas":["Malhas Peruanas","Times","Oversized"]};
-const LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgNzAwIiAgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNYXNjb3RvIFNwb3J0Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U5Yzg3MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjYzlhMjRhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTk3ZjJjIi8+PC9saW5lYXJHcmFkaWVudD4KPHBhdGggaWQ9InNoaWVsZCIgZD0iTTMwMCAzOCBDMzgwIDYyIDQ3MCA3NCA1NTIgNzIgTDU1MiA0MDAgQzU1MiA1MzAgNDQwIDYyMiAzMDAgNjcyIEMxNjAgNjIyIDQ4IDUzMCA0OCA0MDAgTDQ4IDcyIEMxMzAgNzQgMjIwIDYyIDMwMCAzOCBaIi8+CjxnIGlkPSJiYWxsIj48Y2lyY2xlIHI9IjM0IiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiMwZDBkMGQiIHN0cm9rZS13aWR0aD0iMi41Ii8+Cjxwb2x5Z29uIHBvaW50cz0iMCwtMTMgMTIuNCwtNCA3LjYsMTAuNSAtNy42LDEwLjUgLTEyLjQsLTQiIGZpbGw9IiMwZDBkMGQiLz4KPHBhdGggZD0iTTAtMTNWLTM0TTEyLjQtNEwzMi40LTEwLjVNNy42IDEwLjVMMTkuOSAyNy41TS03LjYgMTAuNUwtMTkuOSAyNy41TS0xMi40LTRMLTMyLjQtMTAuNSIgc3Ryb2tlPSIjMGQwZDBkIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz4KPHBhdGggaWQ9ImJvbHQiIGQ9Ik0yNCAwIEwwIDUwIEwxNyA1MCBMNSA5OCBMNDIgMzggTDIzIDM4IEwzNiAwIFoiIGZpbGw9InVybCgjZykiLz4KPC9kZWZzPgo8dXNlIGhyZWY9IiNzaGllbGQiIGZpbGw9IiMwZDBkMGQiIHN0cm9rZT0idXJsKCNnKSIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8dXNlIGhyZWY9IiNzaGllbGQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M5YTI0YSIgc3Ryb2tlLXdpZHRoPSIzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDAgMzcyKSBzY2FsZSguOTEpIHRyYW5zbGF0ZSgtMzAwIC0zNzIpIi8+Cjx0ZXh0IHg9IjMwMCIgeT0iMjA2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iJ0JpZyBTaG91bGRlcnMgRGlzcGxheScsJ0FyaWFsIE5hcnJvdycsJ0ltcGFjdCcsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSIxMjIiIHRleHRMZW5ndGg9IjQwMCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nQW5kR2x5cGhzIiBmaWxsPSJ1cmwoI2cpIj5NQVNDT1RPPC90ZXh0Pgo8cGF0aCBkPSJNOTIgMjYySDE5ME00MTAgMjYySDUwOCIgc3Ryb2tlPSIjYzlhMjRhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8dGV4dCB4PSIzMDAiIHk9IjI3OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IidCaWcgU2hvdWxkZXJzIERpc3BsYXknLCdBcmlhbCBOYXJyb3cnLCdJbXBhY3QnLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iNDAiIHRleHRMZW5ndGg9IjE5MCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiBmaWxsPSIjYzlhMjRhIj5TUE9SVDwvdGV4dD4KPHVzZSBocmVmPSIjYmFsbCIgeD0iMTEyIiB5PSIzMzQiLz48dXNlIGhyZWY9IiNiYWxsIiB4PSI0ODgiIHk9IjMzNCIvPgo8dXNlIGhyZWY9IiNib2x0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOTYgMzAwKSBzY2FsZSguNzgpIi8+Cjx1c2UgaHJlZj0iI2JvbHQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMCAyOTYpIHNjYWxlKC42Nikgcm90YXRlKDgpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMCAzNzIpIHNjYWxlKDEuNCkiPgo8cGF0aCBkPSJNMTUwIDEwTDIxNSAxMEwyMjIgNzBMMjI2IDExMkw0MCAxMTJRMTQgMTEwIDEyIDk0UTE0IDgwIDQwIDc0TDk1IDYwUTEzMCA0OCAxNDAgMjBaIiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0xMiA5OEwyMjYgOThMMjI2IDExOEwzNiAxMThRMTIgMTE4IDEyIDk4WiIgZmlsbD0iIzhmNmIyMiIvPgo8cGF0aCBkPSJNNTYgMTIydjEwTTk2IDEyMnYxME0xMzYgMTIydjEwTTE3NiAxMjJ2MTBNMjEwIDEyMnYxMCIgc3Ryb2tlPSIjYzlhMjRhIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNOTggNThMMTIyIDQyTTEwOCA2NkwxMzQgNDhNMTIwIDcyTDE0NiA1Mk0xMzIgNzZMMTU4IDU2IiBzdHJva2U9IiMwZDBkMGQiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik02MCA5NlExMjAgOTQgMjAwIDYwIiBzdHJva2U9IiMwZDBkMGQiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNTAgMTBMMjE1IDEwIiBzdHJva2U9IiMwZDBkMGQiIHN0cm9rZS13aWR0aD0iNCIgb3BhY2l0eT0iLjM1Ii8+CjwvZz4KPC9zdmc+Cg==";
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LOGO=window.LOGO_URL||"logo.png";
 var itens=[],aba="inicio",sel=null,busca="",d={},urlNova=null,aviso="";
 var pedidos=[],custos={},semPed=false,fPed="pendente",per="30",despesas=[],semDesp=false,catF="",descL="",recL="";const LIM=2;
 const $=id=>document.getElementById(id);
@@ -324,7 +325,7 @@ const num=s=>parseFloat(String(s).replace(",","."));
 const tams=s=>String(s||"").split(",").map(t=>t.trim()).filter(Boolean);
 
 function login(msg){
- root.innerHTML=`<div class="login"><img class="lg" src="${LOGO}" alt="Mascoto Sport"><h1>Entrar no painel</h1><label>E-mail</label><input id="em" type="email"><label>Senha</label><input id="se" type="password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div>`;
+ root.innerHTML=`<div class="login"><img class="lg" src="${LOGO}" alt="${LOJA}"><h1>Entrar no painel</h1><label>E-mail</label><input id="em" type="email"><label>Senha</label><input id="se" type="password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div>`;
  $("se").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
  $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else carregar()};
 }
@@ -353,7 +354,7 @@ function nav(a,ic,txt,n){return `<button class="nv${aba===a?" on":""}" data-a="$
 function base(){
  const nv=itens.filter(p=>p.mais_vendido).length,pend=pedidos.filter(o=>o.status==="pendente").length;
  const corpo=aba==="produtos"?`<div class="app${sel!==null?" edit":""}" id="app"><div class="col lista" id="lista"></div><div class="col editor" id="editor"></div><div class="prevcol" id="prevcol"></div></div>`:`<div class="vend" id="vend"></div>`;
- root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand"><img src="${LOGO}" alt="Mascoto Sport"><span>Mascoto Sport</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}<div class="gap"></div><a class="nv" href="/" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
+ root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand"><img src="${LOGO}" alt="${LOJA}"><span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}<div class="gap"></div><a class="nv" href="/" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
  $("sair").onclick=async()=>{await db.auth.signOut();sel=null;login()};
  root.querySelectorAll(".side [data-a]").forEach(b=>b.onclick=()=>{if(aba===b.dataset.a)return;aba=b.dataset.a;sel=null;base()});
  if(aba==="produtos"){lista();editor();prev()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="lucro")lucroUI();else if(aba==="calculadora")calcUI();else vendidos();
@@ -416,7 +417,7 @@ function editor(){
  $("salvar").onclick=salvar;if($("excluir"))$("excluir").onclick=excluir;if($("dup"))$("dup").onclick=()=>{d.nome+=" (cópia)";sel="novo";aviso="";rows();editor();prev();$("editor").scrollTop=0};
 }
 function prev(){
- const c=$("prevcol"),topo=`<div class="tel-top"><b>Sua loja</b></div>`;
+ const c=$("prevcol"),topo=`<div class="tel-top"><b>${esc2(LOJA)}</b></div>`;
  if(sel===null){c.innerHTML=`<p class="rot">A prévia do produto aparece aqui.</p>`;return}
  const f=d.fotos[0]&&d.fotos[0].url;
  c.innerHTML=`<div class="tel">${topo}${f?`<img class="big" src="${esc(f)}" alt="">`:`<div class="ph big"></div>`}<div class="pad"><p class="rot">Prévia no celular${d.fotos.length>1?" · "+d.fotos.length+" fotos":""}</p><h3>${esc(d.nome)||"Nome do produto"}</h3><div class="pr">${brl(num(d.preco))}</div><p class="ds">${esc(d.descricao)}</p><div class="sz">${d.tamanhos.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="zapb">Adicionar ao carrinho</div></div></div>`;
