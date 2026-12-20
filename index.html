@@ -10,14 +10,14 @@
 <body>
 <div class="aviso">Enviamos · Todas as formas de pagamento</div>
 <header class="topo"><a class="marca" href="#" data-loja>Loja</a>
-<nav><a href="#">Catálogo</a><a id="contato" target="_blank" rel="noopener">Contato</a><button class="cx-btn" id="cxbtn" type="button" aria-label="Abrir carrinho">Carrinho<i id="cxn">0</i></button></nav></header>
+<nav><a href="#">Catálogo</a><a id="contato" target="_blank" rel="noopener">Contato</a><a id="entrar" href="admin">Entrar</a><button class="cx-btn" id="cxbtn" type="button" aria-label="Abrir carrinho">Carrinho<i id="cxn">0</i></button></nav></header>
 <main class="wrap" id="app">Carregando...</main>
 <div class="cx" id="cx"><div class="cx-ov" data-x></div><aside class="cx-p" role="dialog" aria-label="Carrinho"><div class="cx-h"><b>Carrinho</b><button type="button" data-x aria-label="Fechar">×</button></div><div class="cx-b" id="cxb"></div><div class="cx-f" id="cxf"><div class="cx-t"><span>Total</span><span id="cxt"></span></div><div class="cx-fm"><label for="cxnome">Nome *</label><input id="cxnome" autocomplete="name" placeholder="Seu nome"><label for="cxtel">Telefone (opcional)</label><input id="cxtel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(32) 99999-9999"><p class="cx-e" id="cxe" role="alert"></p></div><button class="cx-c" id="cxc" type="button">Comprar</button><button class="cx-k" type="button" data-x>Continuar comprando</button></div></aside></div>
 <footer><span id="rod"></span></footer>
 <script>(function(){var a=document.querySelector(".aviso");if(!a)return;var t=a.textContent.split("·").map(function(s){return s.trim()}).filter(Boolean),h="";a.setAttribute("aria-label",t.join(". "));for(var i=0;i<16;i++)t.forEach(function(x){h+="<span>"+x+"</span>"});a.innerHTML='<div class="fita" aria-hidden="true">'+h+'</div>'})();</script>
 <script>
 var JA=0,SLUG=(new URLSearchParams(location.search).get("loja")||window.LOJA_PADRAO||"").toLowerCase(),CK="cart-"+SLUG,LOJAID=null;
-function pinta(){document.title=LOJA+" | Catálogo";document.getElementById("rod").textContent="© "+LOJA;document.getElementById("contato").href="https://wa.me/"+WHATSAPP;if(window.aplicaTema)aplicaTema()}
+function pinta(){document.title=LOJA+" | Catálogo";document.getElementById("rod").textContent="© "+LOJA;document.getElementById("contato").href="https://wa.me/"+WHATSAPP;document.getElementById("entrar").href="admin?loja="+encodeURIComponent(SLUG);if(window.aplicaTema)aplicaTema()}
 pinta();
 var db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),app=document.getElementById("app"),fi=0,P=[],cat="Todos",tam=null,sel=[],vari=null,aberto=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -138,7 +138,7 @@ function prod(p){
 document.addEventListener("keydown",function(e){if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&app.querySelector(".gal .gs")&&!document.getElementById("cx").classList.contains("on")&&!/INPUT|TEXTAREA/.test(e.target.tagName||""))window._go(e.key==="ArrowLeft"?-1:1)});
 function rota(){var id=location.hash.slice(1),p=P.filter(function(x){return x.id===id})[0];if(p){tam=null;fi=0;prod(p)}else lista();scrollTo(0,0)}
 db.rpc("loja_publica",{p_slug:SLUG}).then(function(x){
- if(x.error||!x.data){app.textContent="Loja não encontrada. Confira o link.";return null}
+ if(x.error||!x.data){console.error(x.error);app.innerHTML="<p style='padding:24px 8px'>Loja não encontrada. Confira o link.<br><small style='color:var(--mut)'>Procurei pela loja \""+esc(SLUG)+"\""+(x.error?" · "+esc(x.error.message):"")+"</small></p>";return null}
  var L=x.data;LOJAID=L.id;LOJA=L.nome;WHATSAPP=L.whatsapp||"";if(L.cor)COR=L.cor;if(L.logo_url)LOGO_URL=L.logo_url;pinta();
  return db.from("produtos").select("*").eq("ativo",true).eq("loja_id",LOJAID).order("criado",{ascending:false})
 }).then(function(r){
