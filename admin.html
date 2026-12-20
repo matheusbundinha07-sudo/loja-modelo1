@@ -315,7 +315,9 @@ var CATEGORIAS=["Camisetas","Bonés","Bermudas","Moletons","Calças","Jaquetas",
 var TAMANHOS=["PP","P","M","G","GG","XG","Único","36","38","40","42","44","46"];
 var VARIEDADES={"Camisetas":["Malhas Peruanas","Times","Oversized"]};
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let LOGO=window.LOGO_URL||"logo.png";
+let LOGO="";
+function slugAdmin(){var q=new URLSearchParams(location.search).get("loja");if(q)return q.toLowerCase();try{return(localStorage.getItem("slugAdmin")||"").toLowerCase()}catch(e){return""}}
+async function preLoja(){var s=slugAdmin();if(!s)return;try{var r=await db.rpc("loja_publica",{p_slug:s});if(r.data)aplicaLoja(r.data)}catch(e){}}
 var LOJAINFO=null,itens=[],aba="inicio",sel=null,busca="",d={},urlNova=null,aviso="";
 var pedidos=[],custos={},semPed=false,fPed="pendente",per="30",despesas=[],semDesp=false,catF="",descL="",recL="";const LIM=2;
 const $=id=>document.getElementById(id);
@@ -325,7 +327,7 @@ const num=s=>parseFloat(String(s).replace(",","."));
 const tams=s=>String(s||"").split(",").map(t=>t.trim()).filter(Boolean);
 
 function login(msg){
- root.innerHTML=`<div class="login"><img class="lg" src="${LOGO}" alt="${LOJA}"><h1>Entrar no painel</h1><label>E-mail</label><input id="em" type="email"><label>Senha</label><input id="se" type="password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div>`;
+ root.innerHTML=`<div class="login">${LOGO?`<img class="lg" src="${esc2(LOGO)}" alt="${esc2(LOJA)}">`:""}<h1>Entrar no painel</h1><label>E-mail</label><input id="em" type="email"><label>Senha</label><input id="se" type="password"><button class="pri" id="go">Entrar</button><p class="err">${msg||""}</p></div>`;
  $("se").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
  $("go").onclick=async()=>{const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("se").value});if(r.error)root.querySelector(".err").textContent="E-mail ou senha incorretos.";else carregar()};
 }
@@ -333,9 +335,9 @@ async function carregar(){await carregaLoja();const r=await db.from("produtos").
 async function carregaLoja(){
  const r=await db.from("lojas").select("*").limit(1);
  LOJAINFO=(r.data&&r.data[0])||null;
- if(LOJAINFO){aplicaLoja(LOJAINFO);if(!LOJAINFO.whatsapp&&!window._cfgVisto){aba="config";window._cfgVisto=1}}
+ if(LOJAINFO){aplicaLoja(LOJAINFO);try{localStorage.setItem("slugAdmin",LOJAINFO.slug)}catch(e){}if(!LOJAINFO.whatsapp&&!window._cfgVisto){aba="config";window._cfgVisto=1}}
 }
-function aplicaLoja(l){LOJA=l.nome;LOGO=l.logo_url||"logo.png";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
+function aplicaLoja(l){LOJA=l.nome;LOGO=l.logo_url||"";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
 function configUI(){
  const l=LOJAINFO,v=$("vend");
  if(!l){v.innerHTML=`<h1>Configurações</h1><div class="warn">Seu login ainda não está ligado a nenhuma loja. Fale com o suporte.</div>`;return}
@@ -392,7 +394,7 @@ function nav(a,ic,txt,n){return `<button class="nv${aba===a?" on":""}" data-a="$
 function base(){
  const nv=itens.filter(p=>p.mais_vendido).length,pend=pedidos.filter(o=>o.status==="pendente").length;
  const corpo=aba==="produtos"?`<div class="app${sel!==null?" edit":""}" id="app"><div class="col lista" id="lista"></div><div class="col editor" id="editor"></div><div class="prevcol" id="prevcol"></div></div>`:`<div class="vend" id="vend"></div>`;
- root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand"><img src="${LOGO}" alt="${LOJA}"><span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}${nav("config","cfg","Configurações",null)}<div class="gap"></div><a class="nv" href="/?loja=${LOJAINFO?LOJAINFO.slug:""}" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
+ root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand">${LOGO?`<img src="${esc2(LOGO)}" alt="">`:""}<span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}${nav("config","cfg","Configurações",null)}<div class="gap"></div><a class="nv" href="/?loja=${LOJAINFO?LOJAINFO.slug:""}" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
  $("sair").onclick=async()=>{await db.auth.signOut();sel=null;login()};
  root.querySelectorAll(".side [data-a]").forEach(b=>b.onclick=()=>{if(aba===b.dataset.a)return;aba=b.dataset.a;sel=null;base()});
  if(aba==="produtos"){lista();editor();prev()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="config")configUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="lucro")lucroUI();else if(aba==="calculadora")calcUI();else vendidos();
@@ -833,5 +835,5 @@ ${semCup?`<div class="warn"><b>Falta um passo no Supabase.</b> Cole no SQL Edito
  document.querySelectorAll("[data-kt]").forEach(b=>b.onclick=async()=>{const c=cupons.find(x=>x.codigo===b.dataset.kt),r=await db.from("cupons").update({ativo:!c.ativo}).eq("codigo",c.codigo);if(r.error){alert("Erro ao salvar.");return}c.ativo=!c.ativo;cupomUI()});
  document.querySelectorAll("[data-kx]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este cupom?"))return;const r=await db.from("cupons").delete().eq("codigo",b.dataset.kx);if(r.error){alert("Erro ao excluir.");return}cupons=cupons.filter(x=>x.codigo!==b.dataset.kx);cupomUI()});
 }
-db.auth.getSession().then(r=>r.data.session?carregar():login());
+db.auth.getSession().then(r=>r.data.session?carregar():preLoja().then(()=>login()));
 </script></body></html>
