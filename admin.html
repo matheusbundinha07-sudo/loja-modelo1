@@ -558,7 +558,7 @@ function configUI(){
 <div class="box"><h2>Link da sua loja<small>é este que você divulga para seus clientes</small></h2><div class="fld"><input id="cl" readonly value="${esc(link)}"><div class="vr" style="margin:10px 0 18px"><button class="pri" id="cc" type="button">Copiar link</button></div></div><div class="fld"><label for="csl">Nome do link (só letras minúsculas, números e hífen)</label><input id="csl" maxlength="40" value="${esc(l.slug)}"><p class="sub" style="margin:6px 0 12px">Se você mudar, o link antigo deixa de funcionar.</p><button class="pri" id="cs2" type="button">Salvar link</button><p id="cm2" class="msg" role="status" style="margin:10px 0 0"></p></div></div>
 <div class="box"><h2>Dados da loja</h2>
 <div class="fld"><label for="cn">Nome da loja</label><input id="cn" maxlength="40" value="${esc(l.nome)}"></div>
-<div class="fld"><label for="clf">Logo (imagem de até 2 MB)</label><div class="vr" style="border-top:0;padding:4px 0 0">${l.logo_url?`<img class="lgprev" src="${esc(l.logo_url)}" alt="">`:`<div class="lgprev">${esc(String(l.nome||"?").trim().charAt(0).toUpperCase())}</div>`}<input id="clf" type="file" accept="image/*"></div></div>
+<div class="fld"><label for="clf">Logo</label><div class="vr" style="border-top:0;padding:4px 0 0">${l.logo_url?`<img class="lgprev" src="${esc(l.logo_url)}" alt="">`:`<div class="lgprev">${esc(String(l.nome||"?").trim().charAt(0).toUpperCase())}</div>`}<input id="clf" type="file" accept="image/*"></div>${l.logo_url?`<button class="sec" id="semlogo" type="button">Remover logo</button>`:""}</div>
 <div class="fld"><label>Tema da loja</label><p class="sub" style="margin:2px 0 12px">Escolha um visual pronto. Ele muda cores e letras da loja e do painel. A prévia aparece aqui na hora, e vale para os clientes depois de salvar.</p></div>
 <div class="temas" id="temas">${TEMAS.map(t=>`<button type="button" class="tm" data-c="${t.acc}" aria-pressed="${temaDe(l.cor).acc===t.acc}"><span class="tm-p" style="background:${t.bg};color:${t.ink}"><span class="tm-top"><i style="background:${t.acc}"></i><u style="background:${t.ink}"></u><u style="background:${t.ink}"></u></span><span class="tm-t" style="font-family:${t.disp};font-weight:${t.dw};text-transform:${t.caps}">Camisetas</span><span class="tm-row"><b style="background:${t.soft}"></b><b style="background:${t.soft}"></b><b style="background:${t.soft}"></b></span><span class="tm-btn" style="background:${t.acc};color:${t.on}">Comprar</span></span><span class="tm-n">${t.nome}<em>✓</em></span></button>`).join("")}</div><input id="cco" type="hidden" value="${esc(l.cor||"#c9a24a")}">
 <div class="fld"><label for="cz">WhatsApp (com 55 e DDD)</label><input id="cz" inputmode="numeric" placeholder="5532999999999" value="${esc(l.whatsapp||"")}"></div>
@@ -566,7 +566,8 @@ function configUI(){
 <div class="fld" style="padding-bottom:18px"><button class="pri" id="cs" type="button">Salvar</button><p id="cm" class="msg" role="status" style="margin:10px 0 0"></p></div></div>`;
  document.querySelectorAll(".tm").forEach(b=>b.onclick=()=>{$("cco").value=b.dataset.c;document.querySelectorAll(".tm").forEach(x=>x.setAttribute("aria-pressed",x===b));window.COR=b.dataset.c;if(window.previaTema)previaTema()});
  $("cc").onclick=()=>{const i=$("cl");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}$("cc").textContent="Link copiado"};
- $("vt").onclick=()=>tourPainel();
+ $("vt").onclick=()=>tourPainel();window._semLogo=false;
+ if($("semlogo"))$("semlogo").onclick=()=>{window._semLogo=true;$("semlogo").textContent="Logo será removida ao salvar"};
  $("cs2").onclick=async()=>{const m=$("cm2"),sl=$("csl").value.trim().toLowerCase();
   if(!/^[a-z0-9-]{3,40}$/.test(sl)){m.className="msg err";m.textContent="O nome do link precisa ter de 3 a 40 letras minúsculas, números ou hífen.";return}
   m.className="msg";m.textContent="Salvando...";
@@ -580,10 +581,10 @@ function configUI(){
   if(!nome)return err("Digite o nome da loja.");
   if(!/^[a-z0-9-]{3,40}$/.test(slug))return err("O nome do link precisa ter de 3 a 40 letras minúsculas, números ou hífen.");
   if(zap&&zap.length<12)return err("WhatsApp incompleto. Use 55 + DDD + número.");
-  if(f&&f.size>2e6)return err("A logo passou de 2 MB.");
+  if(f&&f.size>3e7)return err("A logo passou de 30 MB.");
   b.disabled=true;m.className="msg";m.textContent="Salvando...";
-  let logo=l.logo_url||null;
-  if(f){const n="logos/"+l.id+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");const u=await db.storage.from("fotos").upload(n,f);if(u.error)return err("Erro ao enviar a logo.");logo=db.storage.from("fotos").getPublicUrl(n).data.publicUrl}
+  let logo=window._semLogo?null:l.logo_url||null;
+  if(f){const n="logos/"+l.id+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");const u=await db.storage.from("fotos").upload(n,await reduz(f,800));if(u.error)return err("Erro ao enviar a logo.");logo=db.storage.from("fotos").getPublicUrl(n).data.publicUrl}
   const r=await db.from("lojas").update({nome:nome,slug:slug,cor:$("cco").value,whatsapp:zap||null,instagram:ig||null,logo_url:logo}).eq("id",l.id).select().single();
   if(r.error)return err(r.error.code==="23505"?"Esse nome de link já está em uso. Escolha outro.":"Não foi possível salvar. Tente de novo.");
   LOJAINFO=r.data;aplicaLoja(r.data);base();
@@ -915,7 +916,8 @@ async function salvar(){
  const falha=t=>{msg.className="msg err";msg.textContent=t;b.disabled=false;b.textContent="Salvar"};
  const urls=[];let k=0;
  for(const f of d.fotos){
-  if(f.file){const n=Date.now()+"-"+(k++)+"-"+f.file.name.replace(/[^a-zA-Z0-9.]/g,"_");const u=await db.storage.from("fotos").upload(n,f.file);if(u.error){falha("Erro ao enviar a foto.");return}urls.push(db.storage.from("fotos").getPublicUrl(n).data.publicUrl)}
+  if(f.file&&f.file.size>3e7){falha("Cada foto pode ter até 30 MB.");return}
+  if(f.file){const n=Date.now()+"-"+(k++)+"-"+f.file.name.replace(/[^a-zA-Z0-9.]/g,"_");const u=await db.storage.from("fotos").upload(n,await reduz(f.file));if(u.error){falha("Erro ao enviar a foto.");return}urls.push(db.storage.from("fotos").getPublicUrl(n).data.publicUrl)}
   else urls.push(f.url);
  }
  const row={nome:d.nome.trim(),preco,categoria:d.categoria,variedade:d.variedade||null,tamanhos:d.tamanhos.join(", "),descricao:d.descricao.trim(),ativo:d.ativo,mais_vendido:d.mais_vendido,foto_url:urls[0]||null,fotos:urls,estoque:Object.fromEntries(Object.entries(d.estoque).filter(([k])=>d.tamanhos.includes(k)))};
