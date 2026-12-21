@@ -1145,4 +1145,53 @@ function anima(){
  });
 }
 db.auth.getSession().then(r=>r.data.session?carregar():login());
-</script></body></html>
+</script><script>
+// ===== datas no formato brasileiro (dd/mm/aaaa). O .value continua aaaa-mm-dd para o resto do painel =====
+(function(){
+ const V=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value"),p2=n=>String(n).padStart(2,"0");
+ const iso=(y,m,d)=>y+"-"+p2(m+1)+"-"+p2(d),br=s=>/^\d{4}-\d\d-\d\d/.test(s)?s.slice(0,10).split("-").reverse().join("/"):"";
+ const ler=s=>{const m=s.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);if(!m)return"";const x=new Date(+m[3],m[2]-1,+m[1]);return x.getDate()===+m[1]&&x.getMonth()===m[2]-1?iso(+m[3],m[2]-1,+m[1]):""};
+ let cal=null;
+ const fecha=()=>{if(cal){cal.remove();cal=null}};
+ function abre(el){
+  fecha();if(el.disabled)return;
+  const sel=el.value,base=sel?new Date(sel+"T12:00"):new Date();let y=base.getFullYear(),m=base.getMonth();
+  cal=document.createElement("div");cal.className="calbr";cal.setAttribute("role","dialog");cal.setAttribute("aria-label","Escolher data");document.body.appendChild(cal);
+  const poe=v=>{el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));fecha()};
+  const desenha=()=>{
+   const nome=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),ini=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),h=new Date(),hj=iso(h.getFullYear(),h.getMonth(),h.getDate());
+   let g=["D","S","T","Q","Q","S","S"].map(d=>`<small>${d}</small>`).join("")+"<i></i>".repeat(ini);
+   for(let d=1;d<=n;d++){const v=iso(y,m,d);g+=`<button type="button" data-v="${v}" class="${v===sel?"on":v===hj?"hj":""}">${d}</button>`}
+   cal.innerHTML=`<header><button type="button" data-n="-1" aria-label="Mês anterior">‹</button><b>${nome}</b><button type="button" data-n="1" aria-label="Próximo mês">›</button></header><div>${g}</div><footer><button type="button" data-v="">Limpar</button><button type="button" data-v="${hj}">Hoje</button></footer>`;
+   const r=el.getBoundingClientRect(),a=cal.offsetHeight;
+   cal.style.left=Math.max(8,Math.min(r.left,innerWidth-cal.offsetWidth-8))+"px";
+   cal.style.top=Math.max(8,r.bottom+a+8>innerHeight?r.top-a-4:r.bottom+4)+"px";
+  };
+  cal.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;if(b.dataset.n){const x=new Date(y,m+Number(b.dataset.n),1);y=x.getFullYear();m=x.getMonth();desenha()}else poe(b.dataset.v)};
+  desenha();
+ }
+ function troca(el){
+  const v=V.get.call(el);el.type="text";el.inputMode="numeric";el.placeholder="dd/mm/aaaa";el.maxLength=10;el.autocomplete="off";
+  Object.defineProperty(el,"value",{get:()=>ler(V.get.call(el)),set:s=>V.set.call(el,br(String(s)))});
+  el.value=v;
+  el.addEventListener("click",e=>{e.stopPropagation();abre(el)});
+  el.addEventListener("input",e=>{if(!e.isTrusted)return;fecha();const d=V.get.call(el).replace(/\D/g,"").slice(0,8);V.set.call(el,[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join("/"))});
+ }
+ new MutationObserver(()=>document.querySelectorAll('input[type="date"]').forEach(troca)).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("click",fecha);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Tab")fecha()});
+ addEventListener("resize",fecha);
+})();
+</script>
+<style>
+.calbr{position:fixed;z-index:200;width:270px;padding:10px;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.calbr header,.calbr footer{display:flex;justify-content:space-between;align-items:center}
+.calbr header b::first-letter{text-transform:uppercase}
+.calbr header b{display:block}
+.calbr div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:8px 0;text-align:center}
+.calbr button{border:0;background:none;color:inherit;font:inherit;padding:6px 0;min-width:30px;border-radius:8px;cursor:pointer}
+.calbr button:hover{background:var(--pap,#eee)}
+.calbr button.hj{box-shadow:inset 0 0 0 1px var(--sinal,#888)}
+.calbr button.on{background:var(--sinal,#222);color:var(--onsinal,#fff)}
+</style>
+</body></html>
