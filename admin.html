@@ -729,12 +729,13 @@ function pedidosUI(){
   const its=itensDe(o),link=wa(o.cliente_tel),dt=new Date(o.criado).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
   const hrs=(Date.now()-new Date(o.criado))/36e5,late=o.status==="pendente"&&hrs>=2?` · <span class="pill x">⏰ há ${Math.floor(hrs)}h</span>`:"",btnwa=link&&o.status==="pendente"?`<a class="sec" style="display:inline-block;margin-top:6px;text-decoration:none;padding:4px 10px;font-size:.8rem" href="${esc(link)}?text=${encodeURIComponent("Oi "+o.cliente_nome+", vi seu pedido de "+brl(Number(o.total))+". Posso confirmar?")}" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>`:"";
   const acoes=o.status==="pendente"?`<button class="bt-ok" data-s="concluida" title="Venda concluída" aria-label="Marcar como concluída">✅</button><button class="bt-no" data-s="cancelada" title="Não concluída" aria-label="Marcar como não concluída">❌</button>`:`${PILL[o.status]||""}<button class="sec" data-s="pendente">Desfazer</button>`;
-  return `<div class="pd" data-id="${esc(o.id)}"><div class="pi"><b>${esc(o.cliente_nome)}</b> ${o.origem==="loja"?`<span class="pill p" style="background:#eceafc;color:#4a3fb3">Loja${o.pagamento?" · "+esc(o.pagamento):""}</span> `:""}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(o.cliente_tel)}</a>`:""}<div class="meta">${dt} · <b>${brl(Number(o.total))}</b>${late}</div>${btnwa}<ul>${its.map(i=>`<li>${esc(i.q)}x ${esc(i.n)} (tam. ${esc(i.t)}) — ${brl(Number(i.p)*Number(i.q))}</li>`).join("")}</ul></div><div class="st">${acoes}</div></div>`};
+  return `<div class="pd" data-id="${esc(o.id)}"><div class="pi"><b>${esc(o.cliente_nome)}</b> ${o.origem==="loja"?`<span class="pill p" style="background:#eceafc;color:#4a3fb3">Loja${o.pagamento?" · "+esc(o.pagamento):""}</span> `:""}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(o.cliente_tel)}</a>`:""}<div class="meta">${dt} · <b>${brl(Number(o.total))}</b>${late}</div>${btnwa}<ul>${its.map(i=>`<li>${esc(i.q)}x ${esc(i.n)} ${i.t==="-"||i.t==="Único"?"":"("+esc(i.t)+")"} — ${brl(Number(i.p)*Number(i.q))}</li>`).join("")}</ul></div><div class="st">${acoes}</div></div>`};
  $("vend").innerHTML=`<h1>Vendas</h1><p class="sub">Todo pedido enviado para o WhatsApp aparece aqui. Toque em ✅ quando a venda fechar ou em ❌ se não foi concluída.</p>
 ${semPed?AVISO_SQL:""}
 <div class="seg">${seg.map(([k,t])=>`<button data-f="${k}" class="${fPed===k?"on":""}">${t}${k!=="todos"?" ("+cnt(k)+")":""}</button>`).join("")}</div>
-<div class="box"><h2>Pedidos<small>${l.length}</small><button class="sec" id="bcsv" style="float:right;padding:4px 10px;font-size:.8rem">⬇ Baixar CSV</button></h2>${l.map(linha).join("")||`<p class="vazio3">Nenhum pedido aqui.</p>`}</div>`;
+<div class="box"><h2>Pedidos<small>${l.length}</small><button class="sec" id="batu" type="button" style="float:right;margin-left:8px;padding:4px 10px;font-size:.8rem">↻ Atualizar</button><button class="sec" id="bcsv" style="float:right;padding:4px 10px;font-size:.8rem">⬇ Baixar CSV</button></h2>${l.map(linha).join("")||`<p class="vazio3">Nenhum pedido aqui.</p>`}</div>`;
  $("vend").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fPed=b.dataset.f;pedidosUI()});
+ $("batu").onclick=async e=>{e.target.disabled=true;e.target.textContent="Atualizando...";await atualizaPed(true);if($("batu")){$("batu").disabled=false;$("batu").textContent="↻ Atualizar"}};
  $("bcsv").onclick=()=>baixar("vendas.csv",[["Data","Cliente","Telefone","Origem","Pagamento","Status","Total","Custo","Itens"]].concat(l.map(o=>[new Date(o.criado).toLocaleString("pt-BR"),o.cliente_nome,o.cliente_tel||"",o.origem||"site",o.pagamento||"",o.status,String(Number(o.total)).replace(".",","),String(custoPed(o)).replace(".",","),itensDe(o).map(i=>i.q+"x "+i.n+" ("+i.t+")").join(" | ")])));
  $("vend").querySelectorAll(".pd [data-s]").forEach(b=>b.onclick=()=>{
   const o=pedidos.find(x=>String(x.id)===b.closest(".pd").dataset.id),s=b.dataset.s;
@@ -975,7 +976,25 @@ function despBind(){const a=$("da");if(!a)return;
  a.onclick=async()=>{const v=num($("dv").value),t=$("dd").value.trim();if(!t||isNaN(v)||v<=0){alert("Preencha a descrição e um valor válido, ex: 120,00");return}const r=await db.from("despesas").insert({descricao:t,valor:v,data:$("dt").value||dk(new Date())}).select().single();if(r.error){alert("Erro ao salvar a despesa. Rode o SQL da tela Início.");return}despesas.unshift(r.data);lucroUI()};
  $("vend").querySelectorAll("[data-xd]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir esta despesa?"))return;const r=await db.from("despesas").delete().eq("id",b.dataset.xd);if(r.error){alert("Erro ao excluir.");return}despesas=despesas.filter(x=>String(x.id)!==b.dataset.xd);lucroUI()})}
 function bip(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
-function aoVivo(){if(window._rt)return;try{window._rt=db.channel("pd").on("postgres_changes",{event:"INSERT",schema:"public",table:"pedidos"},async()=>{await carregaPed();if(aba!=="produtos"&&aba!=="caixa")base();bip()}).subscribe()}catch(e){}}
+// pedidos novos: confere a cada 5 segundos (e na hora, se o tempo real do Supabase estiver ligado)
+const sigPed=l=>l.slice(0,30).map(o=>o.id+":"+o.status).join();
+let buscandoPed=false;
+async function atualizaPed(forcar){
+ if(buscandoPed||!LOJAINFO||!document.querySelector(".shell"))return;buscandoPed=true;
+ try{
+  const r=await db.from("pedidos").select("id,status").order("criado",{ascending:false}).limit(30);
+  if(r.error||(!forcar&&sigPed(r.data)===sigPed(pedidos)))return;
+  const antes=new Set(pedidos.map(o=>String(o.id))),novo=r.data.some(o=>!antes.has(String(o.id)));
+  await carregaPed();
+  const em=document.querySelector('.nv[data-a="pedidos"] em');if(em)em.textContent=pedidos.filter(o=>o.status==="pendente").length;
+  if(aba==="pedidos")pedidosUI();else if(aba==="inicio")inicioUI();
+  if(novo)bip();
+ }finally{buscandoPed=false}
+}
+function aoVivo(){if(window._rt)return;window._rt=1;
+ setInterval(atualizaPed,5000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizaPed()});
+ try{db.channel("pd").on("postgres_changes",{event:"INSERT",schema:"public",table:"pedidos"},()=>atualizaPed()).subscribe()}catch(e){}}
 
 // ===== PROMOÇÕES =====
 const SQL_PROMO="alter table produtos add column if not exists preco_promo numeric, add column if not exists promo_ate date;";
