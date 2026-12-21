@@ -549,7 +549,9 @@ async function carregaLoja(){
  LOJAINFO=(r.data&&r.data[0])||null;
  if(LOJAINFO){aplicaLoja(LOJAINFO);try{localStorage.setItem("slugAdmin",LOJAINFO.slug)}catch(e){}if(!LOJAINFO.whatsapp&&!window._cfgVisto){aba="config";window._cfgVisto=1}}
 }
-function aplicaLoja(l){window._lojaOk=true;LOJA=l.nome;LOGO=l.logo_url||"";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
+function aplicaTipo(l){const t=tipoDe(l.visual);TIPO=t;CATEGORIAS=t.cat.slice();TAMANHOS=t.tam.slice()}
+var TIPO=TIPOS.roupa;
+function aplicaLoja(l){aplicaTipo(l);window._lojaOk=true;LOJA=l.nome;LOGO=l.logo_url||"";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
 function configUI(){
  const l=LOJAINFO,v=$("vend");v.className="vend cfg";
  if(!l){v.innerHTML=`<h1>Configurações</h1><div class="warn">Seu login ainda não está ligado a nenhuma loja. Fale com o suporte.</div>`;return}
@@ -563,6 +565,8 @@ function configUI(){
 <div class="temas" id="temas">${TEMAS.map(t=>`<button type="button" class="tm" data-c="${t.acc}" aria-pressed="${temaDe(l.cor).acc===t.acc}"><span class="tm-p" style="background:${t.bg};color:${t.ink}"><span class="tm-top"><i style="background:${t.acc}"></i><u style="background:${t.ink}"></u><u style="background:${t.ink}"></u></span><span class="tm-t" style="font-family:${t.disp};font-weight:${t.dw};text-transform:${t.caps}">Camisetas</span><span class="tm-row"><b style="background:${t.soft}"></b><b style="background:${t.soft}"></b><b style="background:${t.soft}"></b></span><span class="tm-btn" style="background:${t.acc};color:${t.on}">Comprar</span></span><span class="tm-n">${t.nome}<em>✓</em></span></button>`).join("")}</div><input id="cco" type="hidden" value="${esc(l.cor||"#c9a24a")}">
 <div class="fld"><label for="cz">WhatsApp (com 55 e DDD)</label><input id="cz" inputmode="numeric" placeholder="5532999999999" value="${esc(l.whatsapp||"")}"></div>
 <div class="fld"><label for="ci">Instagram (sem @)</label><input id="ci" maxlength="40" value="${esc(l.instagram||"")}"></div>
+<div class="fld"><label for="ctp">Tipo de negócio</label><select id="ctp">${Object.keys(TIPOS).map(k=>`<option value="${k}"${TIPOS[k]===tipoDe(l.visual)?" selected":""}>${TIPOS[k].nome}</option>`).join("")}</select></div>
+<div class="fld"><label for="ctx">Taxa de entrega em R$ (só para delivery)</label><input id="ctx" inputmode="decimal" placeholder="0,00" value="${esc(String((l.visual||{}).taxa||"").replace(".",","))}"></div>
 <div class="fld" style="padding-bottom:18px"><button class="pri" id="cs" type="button">Salvar</button><p id="cm" class="msg" role="status" style="margin:10px 0 0"></p></div></div>`;
  document.querySelectorAll(".tm").forEach(b=>b.onclick=()=>{$("cco").value=b.dataset.c;document.querySelectorAll(".tm").forEach(x=>x.setAttribute("aria-pressed",x===b));window.COR=b.dataset.c;if(window.previaTema)previaTema()});
  $("cc").onclick=()=>{const i=$("cl");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}$("cc").textContent="Link copiado"};
@@ -585,7 +589,7 @@ function configUI(){
   b.disabled=true;m.className="msg";m.textContent="Salvando...";
   let logo=window._semLogo?null:l.logo_url||null;
   if(f){const n="logos/"+l.id+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");const u=await db.storage.from("fotos").upload(n,await reduz(f,800));if(u.error)return err("Erro ao enviar a logo.");logo=db.storage.from("fotos").getPublicUrl(n).data.publicUrl}
-  const r=await db.from("lojas").update({nome:nome,slug:slug,cor:$("cco").value,whatsapp:zap||null,instagram:ig||null,logo_url:logo}).eq("id",l.id).select().single();
+  const r=await db.from("lojas").update({nome:nome,slug:slug,cor:$("cco").value,whatsapp:zap||null,instagram:ig||null,logo_url:logo,visual:Object.assign({},l.visual,{tipo:$("ctp").value,taxa:Math.max(0,parseFloat($("ctx").value.replace(",","."))||0)})}).eq("id",l.id).select().single();
   if(r.error)return err(r.error.code==="23505"?"Esse nome de link já está em uso. Escolha outro.":"Não foi possível salvar. Tente de novo.");
   LOJAINFO=r.data;aplicaLoja(r.data);base();
   const m2=$("cm");if(m2){m2.style.color="#59d98a";m2.textContent="Salvo."}
@@ -638,10 +642,10 @@ function rows(){
 function abrir(id){
  sel=id;if(d.fotos)d.fotos.forEach(f=>{if(f.file)URL.revokeObjectURL(f.url)})
  const p=id==="novo"?{ativo:true}:itens.find(x=>x.id===id);
- d={nome:p.nome||"",preco:p.preco!=null?String(p.preco).replace(".",","):"",categoria:p.categoria||"",variedade:p.variedade||"",tamanhos:tams(p.tamanhos),descricao:p.descricao||"",ativo:p.ativo!==false,mais_vendido:!!p.mais_vendido,estoque:Object.assign({},p.estoque||{}),fotos:(Array.isArray(p.fotos)&&p.fotos.length?p.fotos:(p.foto_url?[p.foto_url]:[])).map(u=>({url:u}))};
+ d={nome:p.nome||"",preco:p.preco!=null?String(p.preco).replace(".",","):"",categoria:p.categoria||"",variedade:p.variedade||"",tamanhos:id==="novo"&&TIPO!==TIPOS.roupa?["Único"]:tams(p.tamanhos),descricao:p.descricao||"",ativo:p.ativo!==false,mais_vendido:!!p.mais_vendido,estoque:Object.assign({},p.estoque||{}),fotos:(Array.isArray(p.fotos)&&p.fotos.length?p.fotos:(p.foto_url?[p.foto_url]:[])).map(u=>({url:u}))};
  $("app").classList.add("edit");rows();editor();prev();$("editor").scrollTop=0;scrollTo(0,0);
 }
-function selCat(v){const l=CATEGORIAS.slice();if(v&&!l.includes(v))l.push(v);return `<select id="cat"><option value="">Escolha...</option>${l.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("")}</select>`}
+function selCat(v){const l=CATEGORIAS.slice();itens.forEach(p=>{if(p.categoria&&!l.includes(p.categoria))l.push(p.categoria)});if(v&&!l.includes(v))l.push(v);return `<select id="cat"><option value="">Escolha...</option>${l.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("")}<option value="__nova">+ Nova categoria...</option></select>`}
 function selVar(c,v){const l=(VARIEDADES[c]||[]).slice();if(v&&!l.includes(v))l.push(v);if(!l.length)return"";return `<label>Variedade</label><select id="vari"><option value="">Nenhuma</option>${l.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}</select>`}
 function chips(){const l=TAMANHOS.slice();d.tamanhos.forEach(t=>{if(!l.includes(t))l.push(t)});return `<div class="chips">${l.map(t=>`<label><input type="checkbox" name="tam" value="${esc(t)}"${d.tamanhos.includes(t)?" checked":""}><span>${esc(t)}</span></label>`).join("")}</div>`}
 function fotoUI(){
@@ -662,7 +666,7 @@ function editor(){
 <div class="fld"><label>Nome</label><input id="nome" value="${esc(d.nome)}"></div>
 <div class="fld"><label>Preço (ex: 129,90)</label><input id="preco" inputmode="decimal" value="${esc(d.preco)}"></div>
 <div class="fld"><label>Categoria</label>${selCat(d.categoria)}<div id="varbox">${selVar(d.categoria,d.variedade)}</div></div>
-<div class="fld"><label>Tamanhos (marque os que tem)</label>${chips()}</div>
+<div class="fld"><label>${TIPO.rot==="Tamanho"?"Tamanhos (marque os que tem)":"Opções (deixe Único se não houver)"}</label>${chips()}</div>
 <div class="fld" id="estbox"></div>
 <div class="fld"><label>Descrição</label><textarea id="desc" rows="3">${esc(d.descricao)}</textarea></div>
 <div class="fld"><label class="chk"><input id="ativo" type="checkbox"${d.ativo?" checked":""}> Mostrar no catálogo</label><label class="chk"><input id="mv" type="checkbox"${d.mais_vendido?" checked":""}> Mais vendido</label></div>
@@ -671,7 +675,7 @@ function editor(){
  $("fechar").onclick=()=>{sel=null;$("app").classList.remove("edit");rows();editor();prev()};
  ed.oninput=ed.onchange=e=>{const t=e.target;
   if(t.id==="nome")d.nome=t.value;else if(t.id==="preco")d.preco=t.value;else if(t.id==="desc")d.descricao=t.value;
-  else if(t.id==="cat"){d.categoria=t.value;d.variedade="";$("varbox").innerHTML=selVar(d.categoria,"")}
+  else if(t.id==="cat"){let v=t.value;if(v==="__nova"){v=(prompt("Nome da nova categoria")||"").trim();if(v){if(!CATEGORIAS.includes(v))CATEGORIAS.push(v);t.add(new Option(v,v))}t.value=v}d.categoria=v;d.variedade="";$("varbox").innerHTML=selVar(d.categoria,"")}
   else if(t.id==="vari")d.variedade=t.value;
   else if(t.name==="tam"){d.tamanhos=[...ed.querySelectorAll("input[name=tam]:checked")].map(i=>i.value);estUI()}
   else if(t.dataset.e!==undefined){const v=t.value.trim();if(v==="")delete d.estoque[t.dataset.e];else d.estoque[t.dataset.e]=Math.max(0,parseInt(v)||0)}
@@ -851,7 +855,7 @@ const AVISO_LOJA='<div class="warn"><b>Falta um passo no Supabase.</b> Rode o ar
 function lojaUI(){
  $("vend").innerHTML=`<h1>Caixa</h1><p class="sub">Registre aqui as vendas feitas na loja, no lugar do caderno. Elas entram em Vendas, no Lucro e no ranking de mais vendidos.</p>
 ${semPed?AVISO_LOJA:""}
-<div class="loja"><div class="box"><h2>Produtos<small>toque no tamanho para adicionar</small></h2><div class="lbusca"><input id="lbusca" placeholder="Buscar produto" value="${esc(buscaL)}"></div><div id="lprods"></div></div>
+<div class="loja"><div class="box"><h2>Produtos<small>toque na opção para adicionar</small></h2><div class="lbusca"><input id="lbusca" placeholder="Buscar produto" value="${esc(buscaL)}"></div><div id="lprods"></div></div>
 <div class="box" id="lcart"></div></div>
 <div class="box"><h2>Vendas de hoje na loja<small id="lht"></small></h2><div class="leg" id="lpg" style="padding-bottom:6px"></div><div id="lhoje"></div></div>`;
  $("lbusca").oninput=e=>{buscaL=e.target.value;lProds()};
@@ -910,7 +914,7 @@ function lHoje(){
 }
 async function salvar(){
  const msg=$("msg"),preco=num(d.preco);
- const erro=!d.nome.trim()||isNaN(preco)?"Preencha o nome e um preço válido.":!d.categoria?"Escolha a categoria.":!d.tamanhos.length?"Marque pelo menos um tamanho.":"";
+ const erro=!d.nome.trim()||isNaN(preco)?"Preencha o nome e um preço válido.":!d.categoria?"Escolha a categoria.":!d.tamanhos.length?"Marque pelo menos uma opção.":"";
  if(erro){msg.className="msg err";msg.textContent=erro;return}
  const b=$("salvar");b.disabled=true;b.textContent="Salvando...";
  const falha=t=>{msg.className="msg err";msg.textContent=t;b.disabled=false;b.textContent="Salvar"};

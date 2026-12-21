@@ -67,7 +67,7 @@ function vitrine(){
   obs.observe(app,{childList:true});
  }
  function aplica(c){
-  cfg=junta(c);cores(cfg);var r=document.documentElement;
+  cfg=junta(c);window.VISUAL=cfg;document.dispatchEvent(new Event("visual"));cores(cfg);var r=document.documentElement;
   function v(n,x){if(x)r.style.setProperty(n,x);else r.style.removeProperty(n)}
   v("--talin",cfg.tAlin);v("--col",(+cfg.col||210)+"px");v("--fr",cfg.foto);v("--raio",(+cfg.raio||0)+"px");
   var cl=document.body.classList;cl.toggle("anima",!!cfg.anim);cl.toggle("previa",!!previa);cl.toggle("f-top",cfg.filtro==="top");cl.toggle("f-right",cfg.filtro==="right");
@@ -142,7 +142,7 @@ var CSS=".pz{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;pad
 window.personalizarUI=function(){
  var m=document.getElementById("main"),l=LOJAINFO;
  if(!l){m.textContent="Seu login ainda não está ligado a nenhuma loja.";return}
- if(!R)R=junta(l.visual);
+ if(!R)R=junta(l.visual);var TP=function(){R.tipo=(l.visual||{}).tipo;R.taxa=(l.visual||{}).taxa};TP();
  m.innerHTML='<style>'+CSS+'</style><div class="pz"><div><h1>Personalizar loja</h1><div class="pz-g"></div><div id="pzc"></div><div class="pz-p"><button class="pub" id="pzs" type="button">Publicar mudanças</button><button id="pzr" type="button">Voltar ao original</button><p id="pzm" role="status"></p></div></div><div class="pz-v'+(cel?" cel":"")+'"><div class="pz-s"><button type="button" data-d="">Computador</button><button type="button" data-d="1">Celular</button></div><iframe title="Prévia da loja" src="/'+encodeURIComponent(l.slug)+'?previa=1"></iframe></div></div>';
  quadro=m.querySelector("iframe");
  var box=m.querySelector("#pzc"),msg=m.querySelector("#pzm"),abas=m.querySelector(".pz-g"),g;
@@ -189,7 +189,7 @@ window.personalizarUI=function(){
   GUIAS[guia][2]();
  }
  desenha();
- m.querySelector("#pzr").onclick=function(){R=junta();desenha();quadro.src=quadro.src;msg.textContent="Original restaurado na prévia. Publique para confirmar."};
+ m.querySelector("#pzr").onclick=function(){R=junta();TP();desenha();quadro.src=quadro.src;msg.textContent="Original restaurado na prévia. Publique para confirmar."};
  m.querySelector("#pzs").onclick=async function(){msg.textContent="Publicando...";var r=await db.from("lojas").update({visual:R}).eq("id",l.id).select().single();
   if(r.error){msg.textContent="Não foi possível publicar: "+r.error.message;return}
   LOJAINFO=r.data;msg.textContent="Mudanças publicadas."};
