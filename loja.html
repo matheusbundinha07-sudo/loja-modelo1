@@ -76,9 +76,9 @@ function addCart(p,t){
  var i=CART.filter(function(x){return x.id===p.id&&x.t===t})[0];
  if((i?i.q:0)+1>limite(p.id,t)){alert("Só temos "+limite(p.id,t)+" no tamanho "+t+".");return}
  if(i)i.q++;else CART.push({id:p.id,n:p.nome,p:(promo(p)||Number(p.preco)),t:t,q:1,f:p.foto_url||""});
- salvaCart();cartUI(true);
+ ENVIADO="";salvaCart();cartUI(true);
 }
-var CUPOM=null,CUPMSG="";
+var CUPOM=null,CUPMSG="",ENVIADO="";
 function cupomHTML(d){var h='<div style="padding:14px 0 0">';
  if(CUPOM)h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem"><span>Cupom <b>'+esc(CUPOM.codigo)+'</b>: -'+brl(d)+'</span><button type="button" id="cpx" style="background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit;font:inherit">Remover</button></div>';
  else h+='<div class="cp-l"><input class="cp-i" id="cpi" placeholder="Cupom de desconto" autocapitalize="characters"><button type="button" class="cp-b" id="cpa">Aplicar</button></div>';
@@ -92,7 +92,7 @@ function cartUI(abrir){
  var box=document.getElementById("cx"),b=document.getElementById("cxb"),f=document.getElementById("cxf");
  document.getElementById("cxn").textContent=cartQtd();
  if(abrir)box.classList.add("on");
- if(!CART.length){b.innerHTML='<p class="cx-v">Seu carrinho está vazio.</p>';f.classList.remove("on");return}
+ if(!CART.length){b.innerHTML=ENVIADO?'<div class="cx-v"><p>Pedido encaminhado para o WhatsApp. Confira se a mensagem foi enviada.</p><button type="button" class="cx-c" id="cxnova">Nova compra</button><a class="cx-k" href="'+esc(ENVIADO)+'" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a></div>':'<p class="cx-v">Seu carrinho está vazio.</p>';f.classList.remove("on");return}
  var total=0,linhas=[];
  b.innerHTML=CART.map(function(i,k){total+=i.p*i.q;linhas.push("• "+i.q+"x "+i.n+opc(i.t)+" - "+brl(i.p*i.q));
   return '<div class="cx-i">'+(i.f?'<img src="'+esc(i.f)+'" alt="">':'<div class="cx-f0"></div>')+'<div class="cx-d"><b>'+esc(i.n)+'</b><small>'+(i.t==="Único"?"":TIPO.rot+" "+esc(i.t))+'</small><div class="cx-q"><button type="button" data-k="'+k+'" data-d="-1" aria-label="Diminuir">−</button><span>'+i.q+'</span><button type="button" data-k="'+k+'" data-d="1" aria-label="Aumentar">+</button><button type="button" class="cx-r" data-k="'+k+'" data-d="0">Remover</button></div></div><span class="cx-pr">'+brl(i.p*i.q)+'</span></div>'}).join("");
@@ -106,6 +106,7 @@ function cartUI(abrir){
 }
 document.getElementById("cxbtn").onclick=function(){cartUI(true)};
 document.getElementById("cx").addEventListener("click",function(e){
+ if(e.target.id==="cxnova"){ENVIADO="";this.classList.remove("on");location.hash="";cartUI();return}
  if(e.target.closest("[data-x]")){this.classList.remove("on");return}
  var b=e.target.closest("[data-k]");if(!b)return;
  var k=+b.dataset.k,d=+b.dataset.d;
@@ -133,7 +134,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")document.get
   var sig=nome+"|"+PEDIDO.total+"|"+PEDIDO.linhas.join();
   if(window._ps!==sig){window._ps=sig;try{db.from("pedidos").insert({loja_id:LOJAID,cliente_nome:nome,cliente_tel:tel||null,itens:CART.map(function(x){return{id:x.id,n:x.n,p:x.p,t:x.t,q:x.q}}).concat(CUPOM&&CUPOM.d>0?[{id:null,n:"Cupom "+CUPOM.codigo,p:-CUPOM.d,t:"-",q:1}]:[]).concat(taxa()?[{id:null,n:"Taxa de entrega",p:taxa(),t:"-",q:1}]:[]),total:PEDIDO.total}).then(function(r){if(r.error)console.error(r.error)},function(){})}catch(x){}}
   var url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
-  if(!window.open(url,"_blank"))location.href=url;
+  var abriu=window.open(url,"_blank");
+  CART=[];CUPOM=null;CUPMSG="";window._ps=null;ENVIADO=url;document.getElementById("cxobs").value="";salvaCart();cartUI();
+  if(!abriu)location.href=url;
  };
 })();
 cartUI();
