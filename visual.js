@@ -80,7 +80,7 @@ function vitrine(){
  aplica();
  addEventListener("hashchange",function(){var c=document.body.classList;c.add("troca");setTimeout(function(){c.remove("troca")},500)});
  if(previa){addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.visual)aplica(e.data.visual)});parent.postMessage("previa-pronta",location.origin);return}
- var slug=(q.get("loja")||window.LOJA_PADRAO||"").toLowerCase();
+ var slug=(window.SLUG_URL||window.LOJA_PADRAO||"").toLowerCase();
  fetch(SUPABASE_URL+"/rest/v1/rpc/visual_publico",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug})})
  .then(function(r){return r.ok?r.json():null}).then(function(c){if(c)aplica(c)}).catch(function(){});
 }
@@ -143,7 +143,7 @@ window.personalizarUI=function(){
  var m=document.getElementById("main"),l=LOJAINFO;
  if(!l){m.textContent="Seu login ainda não está ligado a nenhuma loja.";return}
  if(!R)R=junta(l.visual);
- m.innerHTML='<style>'+CSS+'</style><div class="pz"><div><h1>Personalizar loja</h1><div class="pz-g"></div><div id="pzc"></div><div class="pz-p"><button class="pub" id="pzs" type="button">Publicar mudanças</button><button id="pzr" type="button">Voltar ao original</button><p id="pzm" role="status"></p></div></div><div class="pz-v'+(cel?" cel":"")+'"><div class="pz-s"><button type="button" data-d="">Computador</button><button type="button" data-d="1">Celular</button></div><iframe title="Prévia da loja" src="/?loja='+encodeURIComponent(l.slug)+'&previa=1"></iframe></div></div>';
+ m.innerHTML='<style>'+CSS+'</style><div class="pz"><div><h1>Personalizar loja</h1><div class="pz-g"></div><div id="pzc"></div><div class="pz-p"><button class="pub" id="pzs" type="button">Publicar mudanças</button><button id="pzr" type="button">Voltar ao original</button><p id="pzm" role="status"></p></div></div><div class="pz-v'+(cel?" cel":"")+'"><div class="pz-s"><button type="button" data-d="">Computador</button><button type="button" data-d="1">Celular</button></div><iframe title="Prévia da loja" src="/'+encodeURIComponent(l.slug)+'?previa=1"></iframe></div></div>';
  quadro=m.querySelector("iframe");
  var box=m.querySelector("#pzc"),msg=m.querySelector("#pzm"),abas=m.querySelector(".pz-g"),g;
  function mudou(){msg.textContent="Mudanças ainda não publicadas.";envia()}
@@ -194,5 +194,5 @@ window.personalizarUI=function(){
   if(r.error){msg.textContent="Não foi possível publicar: "+r.error.message;return}
   LOJAINFO=r.data;msg.textContent="Mudanças publicadas."};
 };
-document.addEventListener("DOMContentLoaded",/admin/.test(location.pathname)?painel:vitrine);
+document.addEventListener("DOMContentLoaded",/^\/admin/.test(location.pathname)?painel:vitrine);
 })();

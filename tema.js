@@ -24,8 +24,8 @@ function temaDe(cor){
 window.temaDe=temaDe;
 
 var st=document.createElement("style");
-var slug=(new URLSearchParams(location.search).get("loja")||"").toLowerCase();
-var ehAdmin=/admin/.test(location.pathname);
+var slug=window.SLUG_URL||"";
+var ehAdmin=/^\/admin/.test(location.pathname);
 if(!slug){try{slug=ehAdmin?(localStorage.getItem("slugAdmin")||""):(window.LOJA_PADRAO||"")}catch(e){slug=window.LOJA_PADRAO||""}}
 var chave="cor-"+slug,cache=null;
 try{cache=localStorage.getItem(chave)}catch(e){}
