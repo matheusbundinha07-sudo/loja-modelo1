@@ -563,7 +563,28 @@ async function carregaLoja(){
  LOJAINFO=(r.data&&r.data[0])||null;
  if(LOJAINFO){aplicaLoja(LOJAINFO);try{localStorage.setItem("slugAdmin",LOJAINFO.slug)}catch(e){}if(!LOJAINFO.whatsapp&&!window._cfgVisto){aba="config";window._cfgVisto=1}}
 }
-function aplicaTipo(l){const t=tipoDe(l.visual);TIPO=t;CATEGORIAS=t.cat.slice();TAMANHOS=t.tam.slice()}
+function minhasCats(l){const c=l&&l.visual&&l.visual.categorias;return Array.isArray(c)?c:[]}
+async function salvaCats(lista){
+ const visual=Object.assign({},LOJAINFO.visual,{categorias:lista});
+ const r=await db.from("lojas").update({visual}).eq("id",LOJAINFO.id).select().single();
+ if(r.error){alert("Não foi possível salvar a categoria. Tente de novo.");return false}
+ LOJAINFO.visual=visual;aplicaTipo(LOJAINFO);return true;
+}
+async function novaCat(nome){
+ nome=String(nome||"").trim();if(!nome)return"";
+ const ja=CATEGORIAS.find(c=>c.toLowerCase()===nome.toLowerCase());if(ja)return ja;
+ return await salvaCats(minhasCats(LOJAINFO).concat(nome))?nome:"";
+}
+function catsUI(box){
+ const minhas=minhasCats(LOJAINFO);
+ box.insertAdjacentHTML("afterbegin",`<div class="box"><h2>Categorias<small>crie as suas</small></h2><div class="vr" style="flex-wrap:wrap"><input id="ncat" maxlength="30" placeholder="Ex: Pizzas doces" style="flex:1;min-width:160px"><button class="pri" id="addcat" type="button">Criar categoria</button></div>${minhas.length?`<div class="vr" style="flex-wrap:wrap;justify-content:flex-start">${minhas.map(c=>`<button class="sec" type="button" data-xc="${esc(c)}" aria-label="Excluir categoria ${esc(c)}">${esc(c)} ×</button>`).join("")}</div>`:""}</div>`);
+ const cria=async()=>{if(await novaCat($("ncat").value)){lista();custosUI()}};
+ $("addcat").onclick=cria;$("ncat").onkeydown=e=>{if(e.key==="Enter")cria()};
+ box.querySelectorAll("[data-xc]").forEach(b=>b.onclick=async()=>{const c=b.dataset.xc;
+  if(itens.some(p=>p.categoria===c)){alert("Há produtos nessa categoria. Troque a categoria deles antes de excluir.");return}
+  if(confirm("Excluir a categoria "+c+"?")&&await salvaCats(minhasCats(LOJAINFO).filter(x=>x!==c))){if(catF===c)catF="";lista();custosUI()}});
+}
+function aplicaTipo(l){const t=tipoDe(l.visual);TIPO=t;CATEGORIAS=t.cat.concat(minhasCats(l).filter(c=>!t.cat.includes(c)));TAMANHOS=t.tam.slice()}
 var TIPO=TIPOS.roupa;
 function aplicaLoja(l){aplicaTipo(l);window._lojaOk=true;LOJA=l.nome;LOGO=l.logo_url||"";LOGO_URL=LOGO;COR=l.cor||COR;WHATSAPP=l.whatsapp||"";document.title=LOJA+" – Painel";if(window.aplicaTema)aplicaTema()}
 function configUI(){
@@ -687,9 +708,9 @@ function editor(){
 <div class="barra"><button class="pri" id="salvar">Salvar</button>${novo?"":`<button class="sec" id="dup">Duplicar</button><button class="sec" id="excluir">Excluir</button>`}<span class="msg" id="msg">${esc(aviso)}</span></div>`;
  aviso="";fotoUI();estUI();
  $("fechar").onclick=()=>{sel=null;$("app").classList.remove("edit");rows();editor();prev();custosUI()};
- ed.oninput=ed.onchange=e=>{const t=e.target;
+ ed.oninput=ed.onchange=async e=>{const t=e.target;
   if(t.id==="nome")d.nome=t.value;else if(t.id==="preco")d.preco=t.value;else if(t.id==="desc")d.descricao=t.value;
-  else if(t.id==="cat"){let v=t.value;if(v==="__nova"){v=(prompt("Nome da nova categoria")||"").trim();if(v){if(!CATEGORIAS.includes(v))CATEGORIAS.push(v);t.add(new Option(v,v))}t.value=v}d.categoria=v;d.variedade="";$("varbox").innerHTML=selVar(d.categoria,"")}
+  else if(t.id==="cat"){let v=t.value;if(v==="__nova"){v=(prompt("Nome da nova categoria")||"").trim();v=await novaCat(v);if(v){if(![...t.options].some(o=>o.value===v))t.add(new Option(v,v))}t.value=v}d.categoria=v;d.variedade="";$("varbox").innerHTML=selVar(d.categoria,"")}
   else if(t.id==="vari")d.variedade=t.value;
   else if(t.name==="tam"){d.tamanhos=[...ed.querySelectorAll("input[name=tam]:checked")].map(i=>i.value);estUI()}
   else if(t.dataset.e!==undefined){const v=t.value.trim();if(v==="")delete d.estoque[t.dataset.e];else d.estoque[t.dataset.e]=Math.max(0,parseInt(v)||0)}
@@ -851,7 +872,7 @@ ${semC?`<div class="warn">Alguns produtos vendidos estão <b>sem custo</b> cadas
 function custosUI(){
  const box=$("painel");if(!box)return;
  box.innerHTML=`<div class="box"><h2>Custo dos produtos<small>quanto você paga em cada peça (só você vê)</small></h2>${itens.map(p=>`<div class="vr" data-id="${esc(p.id)}">${thumb(p)}<div class="inf"><b>${esc(p.nome)}</b><span>Venda: ${brl(Number(p.preco))}</span></div><label class="cinp">Custo R$<input inputmode="decimal" placeholder="0,00" value="${custos[p.id]!=null?String(custos[p.id]).replace(".",","):""}" aria-label="Custo de ${esc(p.nome)}"${semPed?" disabled":""}></label><button class="sec" data-ap${semPed?" disabled":""}>Aplicar</button></div>`).join("")||`<p class="vazio3">Nenhum produto cadastrado.</p>`}</div>`;
- box.insertAdjacentHTML("beforeend",despBox());despBind();
+ box.insertAdjacentHTML("beforeend",despBox());despBind();catsUI(box);
  box.querySelectorAll(".vr[data-id]").forEach(r=>{
   const p=itens.find(x=>String(x.id)===r.dataset.id),i=r.querySelector("input"),volta=()=>{i.value=custos[p.id]!=null?String(custos[p.id]).replace(".",","):""};
   const ap=async()=>{
