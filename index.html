@@ -40,7 +40,7 @@ function hoverFotos(card){
 var ORDEM=["PP","P","M","G","GG","XG","XGG","Único"];
 function ordem(a,b){var i=ORDEM.indexOf(a),j=ORDEM.indexOf(b);if(i<0&&j<0)return(parseFloat(a)||0)-(parseFloat(b)||0);if(i<0)return 1;if(j<0)return-1;return i-j}
 function lista(){
- if(!P.length){app.innerHTML="<p style='padding:24px 8px'>Nenhum produto cadastrado ainda.</p>";return}
+ if(!P.length){app.innerHTML='<div class="intro"><h1>'+esc(LOJA)+'</h1></div><div class="abas"><button type="button" class="aba ativo">Todos</button></div><div class="loja" style="display:block"><p>Nenhum produto cadastrado ainda.</p></div>';return}
  var cats=["Todos"].concat(P.some(function(p){return p.mais_vendido})?["Mais vendidos"]:[]).concat(P.map(function(p){return p.categoria}).filter(function(c,i,a){return c&&a.indexOf(c)===i}));
  var VV={};P.forEach(function(p){if(p.categoria&&p.variedade){VV[p.categoria]=VV[p.categoria]||[];if(VV[p.categoria].indexOf(p.variedade)<0)VV[p.categoria].push(p.variedade)}});
  for(var k in VV)VV[k].sort(function(a,b){return a.localeCompare(b,"pt")});

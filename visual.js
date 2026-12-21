@@ -38,7 +38,7 @@ function vitrine(){
  function monta(){
   obs.disconnect();
   var vazio=/Nenhum produto cadastrado/.test(app.textContent);
-  if(vazio&&previa&&!app.querySelector(".intro")){
+  if(vazio&&previa){
    app.innerHTML='<div class="intro"><h1></h1></div><div class="abas"><button class="aba ativo">Todos</button><button class="aba">Categoria</button></div><div class="loja"><aside class="filtro"><h3>Tamanho</h3><div class="tams"><button>P</button><button>M</button><button>G</button></div></aside><div><p class="conta">Produtos de exemplo, só aparecem na prévia</p><div class="grade">'+[1,2,3,4].map(function(n){return '<div class="card"><div class="foto"></div><h2>Produto '+n+'</h2><p>R$ 99,90</p></div>'}).join("")+'</div></div></div>';
    app.querySelector("h1").textContent=window.LOJA||"";
   }
