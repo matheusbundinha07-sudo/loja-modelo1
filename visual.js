@@ -120,7 +120,7 @@ function meuTema(){
   [["fonte","Letra dos títulos"],["fonteTexto","Letra dos textos"]].forEach(function(x){var lb=el("label","",x[1]),i=el("select");FONTES.forEach(function(f){var o=el("option","",f[0]?f[1]+" ("+f[0]+")":f[1]);o.value=f[0];i.appendChild(o)});i.value=D[x[0]];i.onchange=function(){D[x[0]]=i.value;mostra()};lb.appendChild(i);campos.appendChild(lb)})}
  MODELOS.forEach(function(m){var b=el("button","",m[0]);b.type="button";fonte(m[5]);b.style.cssText="background:"+m[3]+";color:"+m[4]+";font-family:'"+m[5]+"';border-bottom:8px solid "+m[1];b.onclick=function(){CHAVES.forEach(function(k,i){D[k]=m[[1,2,3,4,5,6][i]]});limpar=false;desenha();mostra()};cx.querySelector(".mt-m").appendChild(b)});
  cx.querySelector(".mt-b").onclick=function(){ed.hidden=!ed.hidden};
- function grava(msgOk){var novo=Object.assign({},l.visual,D);return db.from("lojas").update({visual:novo}).eq("id",l.id).select().single().then(function(r){if(r.error){msg.textContent="Não foi possível salvar. Confira se rodou o supabase.sql.";return}l.visual=LOJAINFO.visual=novo;R=null;msg.textContent=msgOk})}
+ function grava(msgOk){var novo=Object.assign({},l.visual,D);return db.from("lojas").update({visual:novo}).eq("id",l.id).select().single().then(function(r){if(r.error){msg.textContent="Não foi possível salvar: "+r.error.message;return}l.visual=LOJAINFO.visual=novo;R=null;msg.textContent=msgOk})}
  cx.querySelector(".mt-s").onclick=function(){limpar=false;grava("Seu tema foi salvo.")};
  lista.addEventListener("click",function(e){var t=e.target.closest(".tm");if(!t)return;CHAVES.forEach(function(k){D[k]=""});base=temaDe(t.dataset.c);limpar=true;cores(D);desenha()});
  var cs=document.getElementById("cs");if(cs)cs.addEventListener("click",function(){if(limpar)grava("Tema salvo.")});
@@ -191,7 +191,7 @@ window.personalizarUI=function(){
  desenha();
  m.querySelector("#pzr").onclick=function(){R=junta();desenha();quadro.src=quadro.src;msg.textContent="Original restaurado na prévia. Publique para confirmar."};
  m.querySelector("#pzs").onclick=async function(){msg.textContent="Publicando...";var r=await db.from("lojas").update({visual:R}).eq("id",l.id).select().single();
-  if(r.error){msg.textContent="Não foi possível publicar. Confira se você rodou o arquivo supabase.sql no Supabase.";return}
+  if(r.error){msg.textContent="Não foi possível publicar: "+r.error.message;return}
   LOJAINFO=r.data;msg.textContent="Mudanças publicadas."};
 };
 document.addEventListener("DOMContentLoaded",/admin/.test(location.pathname)?painel:vitrine);
