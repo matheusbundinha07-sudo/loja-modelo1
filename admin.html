@@ -421,21 +421,22 @@ div.lgprev{display:grid;place-items:center;background:var(--sinal);color:var(--o
 
 
 /* ===== boas-vindas: escrita fluida em tela cheia ===== */
-.bw{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);color:var(--atx);overflow:hidden;transition:transform .8s cubic-bezier(.76,0,.24,1)}
+.bw{--n:color-mix(in srgb,var(--sinal) 62%,#fff);position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--sinal) 32%,#070910),#070910 68%);font-family:"Chakra Petch","Segoe UI",sans-serif;transition:transform .8s cubic-bezier(.76,0,.24,1)}
 .bw.sai{transform:translateY(-101%)}
-.bw-s{position:absolute;left:0;top:50%;width:100%;height:46vh;transform:translateY(-50%)}
-.bw-s path{fill:none;stroke:var(--atx);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;vector-effect:non-scaling-stroke;opacity:.5;animation:bwrisca 2.2s cubic-bezier(.5,0,.2,1) both}
-.bw-t{position:relative;padding:0 20px;text-align:center;font:400 1em/1.1 "Great Vibes","Brush Script MT",cursive}
-.bw-1{font-size:clamp(3.6rem,15vw,10rem)}
-.bw-2{font-size:clamp(3rem,12vw,8rem);margin-top:-.05em}
-.bw-t .e{display:inline-block;white-space:nowrap;padding:.14em .22em;-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;animation:bwescreve both cubic-bezier(.35,.1,.4,1)}
-.bw-t .bw-3{margin:18px 0 0;padding-left:.6em;font:500 .85rem/1 var(--corpo);letter-spacing:.6em;text-transform:uppercase;color:var(--mut);animation:bwfade .8s both}
-.bw-go{margin-top:34px;padding:16px 44px;border:0;background:var(--sinal);color:var(--onsinal);font:var(--dw) 1.3rem/1 var(--disp);text-transform:var(--caps);letter-spacing:.05em;box-shadow:5px 5px 0 var(--atx);animation:bwfade .7s both;transition:transform .15s,box-shadow .15s}
-.bw-go:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--atx)}
-.bw.pre *{animation-play-state:paused!important}
-@keyframes bwrisca{from{stroke-dashoffset:1}}
-@keyframes bwescreve{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
-@keyframes bwfade{from{opacity:0;visibility:hidden}}
+.bw:before{content:"";position:absolute;left:-50%;right:-50%;bottom:0;height:46%;background:linear-gradient(var(--n) 1px,transparent 1px) 0 0/100% 46px,linear-gradient(90deg,var(--n) 1px,transparent 1px) 50% 0/70px 100%;opacity:.32;transform-origin:bottom;transform:perspective(320px) rotateX(52deg);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:bwchao 1.4s linear infinite}
+.bw-t{position:relative;padding:0 20px;text-align:center}
+.bw-t>*{animation:bwsobe .7s cubic-bezier(.2,.8,.2,1) both}
+.bw-1{margin:0;font-size:clamp(1.1rem,3.4vw,2rem);font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--n)}
+.bw-2{margin:8px 0 0;font-size:clamp(3.2rem,12vw,8rem);font-weight:700;line-height:1;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 0 36px color-mix(in srgb,var(--sinal) 75%,transparent)}
+.bw-l{width:min(420px,70vw);height:3px;margin:18px auto;background:linear-gradient(90deg,transparent,var(--n),transparent)}
+.bw-3{margin:0;font-size:clamp(1rem,2.6vw,1.35rem);color:#dfe3ee}
+.bw-go{margin-top:30px;padding:17px 46px;border:1px solid var(--n);background:var(--sinal);color:var(--onsinal);font:700 1.1rem/1 "Chakra Petch","Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);cursor:pointer}
+.bw-go:hover{filter:brightness(1.18)}
+.bw-go:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+.bw.pre *,.bw.pre:before{animation-play-state:paused!important}
+@keyframes bwsobe{from{opacity:0;transform:translateY(22px);filter:blur(8px)}}
+@keyframes bwchao{to{background-position:0 46px,50% 0}}
+@media (prefers-reduced-motion:reduce){.bw *,.bw:before{animation:none!important}}
 @keyframes corre{to{transform:translateX(-50%)}}
 @keyframes trp{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--sinal) 60%,transparent)}to{box-shadow:0 0 0 12px transparent}}
 
@@ -529,7 +530,8 @@ html body .login .pri{background:#8b10f0;border-color:#8b10f0;color:#fff;box-sha
 .app .painel{grid-column:2/-1;min-width:0;overflow:auto;padding:24px}
 .app.edit .painel,.app:not(.edit) .editor,.app:not(.edit) .prevcol{display:none}
 #resumo .gbox svg{max-width:760px;margin:0 auto}
-</style></head>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+</head>
 <body><div id="root"></div>
 <script>
 var db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),root=document.getElementById("root");
@@ -1124,11 +1126,12 @@ function tourPainel(){
 }
 function boasVindas(u){
  const md=(u&&u.user_metadata)||{},bruto=md.nome||md.name||md.full_name||String((u&&u.email)||"").split("@")[0].replace(/[._\-\d]+/g," ").trim().split(" ")[0]||LOJA||"",
-  nome=bruto.charAt(0).toUpperCase()+bruto.slice(1),t1="Boas-vindas,",a=.9,d1=t1.length*.11,b=a+d1+.2,d2=Math.max(.8,nome.length*.14),fimT=b+d2,o=document.createElement("div");
- o.className="bw pre";o.setAttribute("role","status");o.setAttribute("aria-label","Boas-vindas, "+nome);
- o.innerHTML=`<svg class="bw-s" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 235C250 235 420 110 600 110S900 250 1200 120"/></svg><div class="bw-t"><div class="bw-1" aria-hidden="true"><span class="e" style="animation-duration:${d1.toFixed(2)}s;animation-delay:${a}s">${t1}</span></div><div class="bw-2" aria-hidden="true"><span class="e" style="animation-duration:${d2.toFixed(2)}s;animation-delay:${b.toFixed(2)}s">${esc2(nome)}</span></div><p class="bw-3" style="animation-delay:${(fimT+.1).toFixed(2)}s">${esc2(LOJA||"")}</p><button class="bw-go" id="bwgo" type="button" style="animation-delay:${(fimT+.6).toFixed(2)}s">Continuar</button></div>`;
+  nome=bruto.charAt(0).toUpperCase()+bruto.slice(1),o=document.createElement("div");
+ o.className="bw pre";o.setAttribute("role","status");o.setAttribute("aria-label","Bem-vindo, "+nome);
+ const d=s=>`style="animation-delay:${s}s"`;
+ o.innerHTML=`<div class="bw-t"><p class="bw-1" ${d(.15)}>Bem-vindo</p><h2 class="bw-2" ${d(.35)}>${esc2(nome)}</h2><div class="bw-l" ${d(.6)}></div><p class="bw-3" ${d(.75)}>A <b>${esc2(LOJA||"sua loja")}</b> cresce com o seu trabalho. Hoje é dia de vender mais.</p><button class="bw-go" id="bwgo" type="button" ${d(1)}>Começar o dia</button></div>`;
  document.body.appendChild(o);
- Promise.race([document.fonts.load('120px "Great Vibes"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>o.classList.remove("pre"));
+ Promise.race([document.fonts.load('700 80px "Chakra Petch"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>o.classList.remove("pre"));
  const k="tour-"+((u&&u.id)||"x");let ja=1;try{ja=localStorage.getItem(k)}catch(e){}
  const ir=()=>{if(o.classList.contains("sai"))return;document.removeEventListener("keydown",tecla);o.classList.add("sai");setTimeout(()=>{o.remove();if(!ja){try{localStorage.setItem(k,"1")}catch(e){}tourPainel()}},850)},
  tecla=e=>{if(e.key==="Enter"&&!o.classList.contains("pre")){e.preventDefault();ir()}};
