@@ -508,6 +508,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-bottom-co
 /* ===== tela cheia: usa toda a largura e não corta os valores ===== */
 .vend{max-width:none;padding-left:clamp(20px,4vw,72px);padding-right:clamp(20px,4vw,72px)}
 .kpi b{font-size:clamp(1.5rem,2.1vw,2.4rem);white-space:nowrap;overflow:visible;text-overflow:clip}
+
+/* ===== calculadora: resultado compacto, junto dos dados ===== */
+.calcgrid{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:24px}
+.calcgrid>.box:last-child{position:sticky;top:20px}
+.cres{padding:8px 22px 22px}
+.cres .big{width:auto;aspect-ratio:auto;object-fit:initial;margin:6px 0 18px;padding:14px 18px;border-left:5px solid var(--sinal);background:color-mix(in srgb,var(--sinal) 14%,var(--card));font-size:clamp(2rem,3vw,2.8rem)}
+.cres dl{gap:0 16px}
+.cres dt,.cres dd{padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.calcgrid>.box:last-child{position:static}}
 </style></head>
 <body><div id="root"></div>
 <script>
