@@ -526,6 +526,9 @@ html body .login label{color:#fff}
 html body .login input{color:#fff}
 html body .login .pri{background:#8b10f0;border-color:#8b10f0;color:#fff;box-shadow:none}
 @media(max-width:700px){html body .login .lado{border-right:0;border-bottom:2px solid #8b10f0}}
+.app .painel{grid-column:2/-1;min-width:0;overflow:auto;padding:24px}
+.app.edit .painel,.app:not(.edit) .editor,.app:not(.edit) .prevcol{display:none}
+#resumo .gbox svg{max-width:760px;margin:0 auto}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -629,11 +632,11 @@ function nav(a,ic,txt,n){return `<button class="nv${aba===a?" on":""}" data-a="$
 function base(){
  if(LOJAINFO&&aba!=="config"&&LOJAINFO.cor&&COR!==LOJAINFO.cor){COR=LOJAINFO.cor;if(window.aplicaTema)aplicaTema()}
  const nv=itens.filter(p=>p.mais_vendido).length,pend=pedidos.filter(o=>o.status==="pendente").length;
- const corpo=aba==="produtos"?`<div class="app${sel!==null?" edit":""}" id="app"><div class="col lista" id="lista"></div><div class="col editor" id="editor"></div><div class="prevcol" id="prevcol"></div></div>`:`<div class="vend" id="vend"></div>`;
- root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand">${LOGO?`<img src="${esc2(LOGO)}" alt="">`:`<div class="lg0">${esc2(String(LOJA).trim().charAt(0).toUpperCase())}</div>`}<span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("lucro","luc","Lucro",null)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}${nav("personalizar","promo","Personalizar",null)}${nav("config","cfg","Configurações",null)}<div class="gap"></div><a class="nv" href="/${LOJAINFO?LOJAINFO.slug:""}" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
+ const corpo=aba==="produtos"?`<div class="app${sel!==null?" edit":""}" id="app"><div class="col lista" id="lista"></div><div class="col editor" id="editor"></div><div class="prevcol" id="prevcol"></div><div class="painel vend" id="painel"></div></div>`:`<div class="vend" id="vend"></div>`;
+ root.innerHTML=`<div class="shell"><aside class="side" aria-label="Menu"><div class="brand">${LOGO?`<img src="${esc2(LOGO)}" alt="">`:`<div class="lg0">${esc2(String(LOJA).trim().charAt(0).toUpperCase())}</div>`}<span>${esc2(LOJA)}</span></div>${nav("inicio","ini","Início",null)}${nav("produtos","prod","Produtos",itens.length)}${nav("caixa","pdv","Caixa",null)}${nav("pedidos","ped","Vendas",pend)}${nav("calculadora","calc","Calculadora",null)}${nav("vendidos","vend","Mais vendidos",nv)}${nav("clientes","cli","Clientes",null)}${nav("promo","promo","Promoções",null)}${nav("calendario","cal","Calendário",null)}${nav("personalizar","promo","Personalizar",null)}${nav("config","cfg","Configurações",null)}<div class="gap"></div><a class="nv" href="/${LOJAINFO?LOJAINFO.slug:""}" target="_blank" title="Ver loja">${IC.loja}<span>Ver loja</span></a><button class="nv" id="sair" title="Sair">${IC.sair}<span>Sair</span></button></aside><main class="main" id="main">${corpo}</main></div>`;
  $("sair").onclick=async()=>{await db.auth.signOut();try{sessionStorage.removeItem("bv")}catch(e){}sel=null;login()};
  root.querySelectorAll(".side [data-a]").forEach(b=>b.onclick=()=>{if(aba===b.dataset.a)return;aba=b.dataset.a;sel=null;base()});
- if(aba==="produtos"){lista();editor();prev()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="config")configUI();else if(aba==="personalizar")personalizarUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="lucro")lucroUI();else if(aba==="calculadora")calcUI();else vendidos();
+ if(aba==="produtos"){$("app").classList.toggle("edit",sel!==null);lista();editor();prev();custosUI()}else if(aba==="inicio")inicioUI();else if(aba==="promo")promoUI();else if(aba==="calendario")calUI();else if(aba==="clientes")clientesUI();else if(aba==="config")configUI();else if(aba==="personalizar")personalizarUI();else if(aba==="caixa")lojaUI();else if(aba==="pedidos")pedidosUI();else if(aba==="calculadora")calcUI();else vendidos();
  anima();
 }
 function lista(){
@@ -681,7 +684,7 @@ function editor(){
 <div class="fld"><label class="chk"><input id="ativo" type="checkbox"${d.ativo?" checked":""}> Mostrar no catálogo</label><label class="chk"><input id="mv" type="checkbox"${d.mais_vendido?" checked":""}> Mais vendido</label></div>
 <div class="barra"><button class="pri" id="salvar">Salvar</button>${novo?"":`<button class="sec" id="dup">Duplicar</button><button class="sec" id="excluir">Excluir</button>`}<span class="msg" id="msg">${esc(aviso)}</span></div>`;
  aviso="";fotoUI();estUI();
- $("fechar").onclick=()=>{sel=null;$("app").classList.remove("edit");rows();editor();prev()};
+ $("fechar").onclick=()=>{sel=null;$("app").classList.remove("edit");rows();editor();prev();custosUI()};
  ed.oninput=ed.onchange=e=>{const t=e.target;
   if(t.id==="nome")d.nome=t.value;else if(t.id==="preco")d.preco=t.value;else if(t.id==="desc")d.descricao=t.value;
   else if(t.id==="cat"){let v=t.value;if(v==="__nova"){v=(prompt("Nome da nova categoria")||"").trim();if(v){if(!CATEGORIAS.includes(v))CATEGORIAS.push(v);t.add(new Option(v,v))}t.value=v}d.categoria=v;d.variedade="";$("varbox").innerHTML=selVar(d.categoria,"")}
@@ -822,7 +825,7 @@ function calcUI(){
  g("c-clr").onclick=()=>{["c-custo","c-fixo","c-imp","c-taxa","c-marg","c-pv","c-qtd"].forEach(i=>g(i).value="");g("c-prod").value="";calc()};
  $("vend").querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")calc()}));
 }
-function lucroUI(){
+function resumoUI(){
  const B=periodoBuckets(),idx={};B.forEach(b=>idx[b.k]=b);
  const key=o=>{const x=new Date(o.criado);return per==="12"?x.getFullYear()+"-"+pad(x.getMonth()+1):dk(x)};
  let rec=0,cus=0,nc=0,nx=0,np=0,semC=false;
@@ -834,36 +837,39 @@ function lucroUI(){
  let dsp=0;despesas.forEach(x=>{const b=idx[per==="12"?String(x.data).slice(0,7):String(x.data)];if(b)dsp+=Number(x.valor)||0});
  const luc=rec-cus-dsp,marg=rec?luc/rec*100:0,tot=nc+nx+np,pc=n=>tot?n/tot*100:0;
  const segs=[["7","7 dias"],["30","30 dias"],["12","12 meses"]];
- $("vend").innerHTML=`<h1>Lucro</h1><p class="sub">Só entram as vendas confirmadas com ✅. O lucro líquido é a receita menos o custo dos produtos e as despesas.</p>
+ $("resumo").innerHTML=`<p class="sub" style="margin-top:28px">Só entram as vendas confirmadas com ✅. O lucro líquido é a receita menos o custo dos produtos e as despesas.</p>
 ${semPed?AVISO_SQL:""}
 <div class="seg">${segs.map(([k,t])=>`<button data-p="${k}" class="${per===k?"on":""}">${t}</button>`).join("")}</div>
 <div class="cards c5"><div class="kpi"><small>Receita</small><b>${brl(rec)}</b></div><div class="kpi"><small>Custo</small><b>${brl(cus)}</b></div><div class="kpi"><small>Despesas</small><b>${brl(dsp)}</b></div><div class="kpi g"><small>Lucro líquido</small><b>${brl(luc)}</b></div><div class="kpi"><small>Margem</small><b>${marg.toFixed(1).replace(".",",")}%</b></div></div>
-${semC?`<div class="warn">Alguns produtos vendidos estão <b>sem custo</b> cadastrado, então o lucro pode estar maior que o real. Preencha os custos mais abaixo.</div>`:""}
+${semC?`<div class="warn">Alguns produtos vendidos estão <b>sem custo</b> cadastrado, então o lucro pode estar maior que o real. Preencha os custos na aba Produtos.</div>`:""}
 <div class="box"><h2>Receita e lucro<small>${per==="12"?"por mês":"por dia"}</small></h2><div class="gbox">${nc?grafico(B):`<p class="vazio3" style="padding:12px 0">Nenhuma venda concluída neste período.</p>`}</div><div class="leg"><span><i style="background:#111"></i>Receita</span><span><i style="background:#1b7f3b"></i>Lucro</span></div></div>
-<div class="box"><h2>Pedidos no período<small>${tot} no total</small></h2><div class="gbox"><div class="bar" style="height:14px;display:flex"><i style="width:${pc(nc)}%;background:#1b7f3b;border-radius:0"></i><i style="width:${pc(np)}%;background:#e0a800;border-radius:0"></i><i style="width:${pc(nx)}%;background:#b3261e;border-radius:0"></i></div></div><div class="leg"><span><i style="background:#1b7f3b"></i>Concluídas: ${nc}</span><span><i style="background:#e0a800"></i>Pendentes: ${np}</span><span><i style="background:#b3261e"></i>Não concluídas: ${nx}</span></div></div>
-<div class="box"><h2>Custo dos produtos<small>quanto você paga em cada peça (só você vê)</small></h2>${itens.map(p=>`<div class="vr" data-id="${esc(p.id)}">${thumb(p)}<div class="inf"><b>${esc(p.nome)}</b><span>Venda: ${brl(Number(p.preco))}</span></div><label class="cinp">Custo R$<input inputmode="decimal" placeholder="0,00" value="${custos[p.id]!=null?String(custos[p.id]).replace(".",","):""}" aria-label="Custo de ${esc(p.nome)}"${semPed?" disabled":""}></label><button class="sec" data-ap${semPed?" disabled":""}>Aplicar</button></div>`).join("")||`<p class="vazio3">Nenhum produto cadastrado.</p>`}</div>`;
- $("vend").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{per=b.dataset.p;lucroUI()});
- $("vend").insertAdjacentHTML("beforeend",despBox());despBind();
- $("vend").querySelectorAll(".vr[data-id]").forEach(r=>{
+<div class="box"><h2>Pedidos no período<small>${tot} no total</small></h2><div class="gbox"><div class="bar" style="height:14px;display:flex"><i style="width:${pc(nc)}%;background:#1b7f3b;border-radius:0"></i><i style="width:${pc(np)}%;background:#e0a800;border-radius:0"></i><i style="width:${pc(nx)}%;background:#b3261e;border-radius:0"></i></div></div><div class="leg"><span><i style="background:#1b7f3b"></i>Concluídas: ${nc}</span><span><i style="background:#e0a800"></i>Pendentes: ${np}</span><span><i style="background:#b3261e"></i>Não concluídas: ${nx}</span></div></div>`;
+ $("resumo").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{per=b.dataset.p;resumoUI()});
+}
+function custosUI(){
+ const box=$("painel");if(!box)return;
+ box.innerHTML=`<div class="box"><h2>Custo dos produtos<small>quanto você paga em cada peça (só você vê)</small></h2>${itens.map(p=>`<div class="vr" data-id="${esc(p.id)}">${thumb(p)}<div class="inf"><b>${esc(p.nome)}</b><span>Venda: ${brl(Number(p.preco))}</span></div><label class="cinp">Custo R$<input inputmode="decimal" placeholder="0,00" value="${custos[p.id]!=null?String(custos[p.id]).replace(".",","):""}" aria-label="Custo de ${esc(p.nome)}"${semPed?" disabled":""}></label><button class="sec" data-ap${semPed?" disabled":""}>Aplicar</button></div>`).join("")||`<p class="vazio3">Nenhum produto cadastrado.</p>`}</div>`;
+ box.insertAdjacentHTML("beforeend",despBox());despBind();
+ box.querySelectorAll(".vr[data-id]").forEach(r=>{
   const p=itens.find(x=>String(x.id)===r.dataset.id),i=r.querySelector("input"),volta=()=>{i.value=custos[p.id]!=null?String(custos[p.id]).replace(".",","):""};
   const ap=async()=>{
    if(!i.value.trim()){const x=await db.from("custos").delete().eq("produto_id",String(p.id));if(x.error){alert("Erro ao salvar o custo.");volta();return}delete custos[p.id]}
    else{const v=num(i.value);if(isNaN(v)||v<0){alert("Digite um valor válido, ex: 45,90");volta();return}
     const x=await db.from("custos").upsert({produto_id:String(p.id),custo:v});if(x.error){alert("Erro ao salvar o custo.");volta();return}custos[p.id]=v}
    const okId=String(p.id);if(!i.value.trim()===false)await recalcPed(p);
-   lucroUI();
-   {const nb=$("vend").querySelector('.vr[data-id="'+okId+'"] [data-ap]');if(nb&&i.value.trim()){nb.textContent="Aplicado ✓";nb.classList.add("feito");setTimeout(()=>{nb.textContent="Aplicar";nb.classList.remove("feito")},1800)}}
+   custosUI();
+   {const nb=box.querySelector('.vr[data-id="'+okId+'"] [data-ap]');if(nb&&i.value.trim()){nb.textContent="Aplicado ✓";nb.classList.add("feito");setTimeout(()=>{nb.textContent="Aplicar";nb.classList.remove("feito")},1800)}}
   };
   r.querySelector("[data-ap]").onclick=ap;i.onkeydown=e=>{if(e.key==="Enter")ap()};
  });
 }
 
 // ===== CAIXA: venda feita dentro da loja =====
-var cartL=[],pagL="Pix",buscaL="",cliL="",flashL="";
+var cartL=[],pagL="Pix",buscaL="",cliL="",flashL="",cliT="";
 const PAGS=["Pix","Dinheiro","Débito","Crédito"];
 const AVISO_LOJA='<div class="warn"><b>Falta um passo no Supabase.</b> Rode o arquivo <b>pedidos_loja.sql</b> no SQL Editor (e o <b>pedidos.sql</b>, se ainda não rodou) e atualize esta página.</div>';
 function lojaUI(){
- $("vend").innerHTML=`<h1>Caixa</h1><p class="sub">Registre aqui as vendas feitas na loja, no lugar do caderno. Elas entram em Vendas, no Lucro e no ranking de mais vendidos.</p>
+ $("vend").innerHTML=`<h1>Caixa</h1><p class="sub">Registre aqui as vendas feitas na loja, no lugar do caderno. Elas entram em Vendas, no lucro e no ranking de mais vendidos.</p>
 ${semPed?AVISO_LOJA:""}
 <div class="loja"><div class="box"><h2>Produtos<small>toque na opção para adicionar</small></h2><div class="lbusca"><input id="lbusca" placeholder="Buscar produto" value="${esc(buscaL)}"></div><div id="lprods"></div></div>
 <div class="box" id="lcart"></div></div>
@@ -892,25 +898,25 @@ function lCart(){
  const sub=cartL.reduce((s,i)=>s+i.p*i.q,0),qt=cartL.reduce((s,i)=>s+i.q,0),dsc=Math.min(sub,Math.max(0,num(descL)||0)),tot=sub-dsc,rec=num(recL),troco=pagL==="Dinheiro"&&!isNaN(rec)&&rec>=tot?rec-tot:null;
  $("lcart").innerHTML=`<h2>Venda atual<small>${qt} ${qt===1?"peça":"peças"}</small></h2>${flashL?`<div class="lok">${esc(flashL)}</div>`:""}
 ${cartL.map((i,k)=>`<div class="vr" data-k="${k}"><div class="inf"><b>${esc(i.n)}</b><span>Tam. ${esc(i.t)}</span></div><div class="step"><button type="button" data-d="-1" aria-label="Menos">−</button><span style="min-width:22px;text-align:center">${i.q}</span><button type="button" data-d="1" aria-label="Mais">+</button></div><label class="cinp">R$<input data-pr inputmode="decimal" value="${String(i.p).replace(".",",")}" style="width:84px" aria-label="Preço de ${esc(i.n)}"></label></div>`).join("")||`<p class="vazio3">Toque no tamanho de um produto para adicionar à venda.</p>`}
-<div style="padding:14px 18px;border-top:1px solid var(--line)"><label>Forma de pagamento</label><div class="seg">${PAGS.map(x=>`<button type="button" data-pg="${x}" class="${pagL===x?"on":""}">${x}</button>`).join("")}</div><label>Cliente (opcional)</label><input id="lcli" value="${esc(cliL)}" placeholder="Nome do cliente"><label>Desconto (R$)</label><div style="display:flex;gap:8px"><input id="ldesc" inputmode="decimal" placeholder="0,00" value="${esc(descL)}"><button type="button" class="sec" id="adesc">Aplicar</button></div>${pagL==="Dinheiro"?`<label style="margin-top:10px">Valor recebido (R$)</label><div style="display:flex;gap:8px"><input id="lrec" inputmode="decimal" placeholder="0,00" value="${esc(recL)}"><button type="button" class="sec" id="arec">Aplicar</button></div>${troco!==null?`<p class="msg" style="margin:6px 0 0"><b>Troco: ${brl(troco)}</b></p>`:""}`:""}<div class="ltot"><span>Total</span><b>${brl(tot)}</b></div><button class="pri" id="lfim" style="width:100%"${cartL.length&&!semPed?"":" disabled"}>✅ Finalizar venda</button>${cartL.length?`<button class="sec" id="llimpa" style="width:100%;margin-top:8px">Limpar</button>`:""}</div>`;
+<div style="padding:14px 18px;border-top:1px solid var(--line)"><label>Forma de pagamento</label><div class="seg">${PAGS.map(x=>`<button type="button" data-pg="${x}" class="${pagL===x?"on":""}">${x}</button>`).join("")}</div><label>Cliente (opcional)</label><input id="lcli" value="${esc(cliL)}" placeholder="Nome do cliente"><input id="ltel" type="tel" inputmode="tel" value="${esc(cliT)}" placeholder="Telefone com DDD"><label>Desconto (R$)</label><div style="display:flex;gap:8px"><input id="ldesc" inputmode="decimal" placeholder="0,00" value="${esc(descL)}"><button type="button" class="sec" id="adesc">Aplicar</button></div>${pagL==="Dinheiro"?`<label style="margin-top:10px">Valor recebido (R$)</label><div style="display:flex;gap:8px"><input id="lrec" inputmode="decimal" placeholder="0,00" value="${esc(recL)}"><button type="button" class="sec" id="arec">Aplicar</button></div>${troco!==null?`<p class="msg" style="margin:6px 0 0"><b>Troco: ${brl(troco)}</b></p>`:""}`:""}<div class="ltot"><span>Total</span><b>${brl(tot)}</b></div><button class="pri" id="lfim" style="width:100%"${cartL.length&&!semPed?"":" disabled"}>✅ Finalizar venda</button>${cartL.length?`<button class="sec" id="llimpa" style="width:100%;margin-top:8px">Limpar</button>`:""}</div>`;
  const c=$("lcart");
  c.querySelectorAll(".vr").forEach(r=>{const i=cartL[+r.dataset.k];
   r.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{i.q+=Number(b.dataset.d);if(i.q<1)cartL.splice(+r.dataset.k,1);lCart()});
   r.querySelector("[data-pr]").onchange=e=>{const v=num(e.target.value);if(isNaN(v)||v<0){alert("Digite um preço válido, ex: 89,90");lCart();return}i.p=v;lCart()}});
  c.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{pagL=b.dataset.pg;lCart()});
- $("lcli").oninput=e=>{cliL=e.target.value};const ad=()=>{descL=$("ldesc").value;if($("lrec"))recL=$("lrec").value;lCart()};$("adesc").onclick=ad;$("ldesc").onkeydown=e=>{if(e.key==="Enter")ad()};if($("lrec")){$("arec").onclick=ad;$("lrec").onkeydown=e=>{if(e.key==="Enter")ad()}};
+ $("lcli").oninput=e=>{cliL=e.target.value};$("ltel").oninput=e=>{cliT=e.target.value};const ad=()=>{descL=$("ldesc").value;if($("lrec"))recL=$("lrec").value;lCart()};$("adesc").onclick=ad;$("ldesc").onkeydown=e=>{if(e.key==="Enter")ad()};if($("lrec")){$("arec").onclick=ad;$("lrec").onkeydown=e=>{if(e.key==="Enter")ad()}};
  $("lfim").onclick=fimL;if($("llimpa"))$("llimpa").onclick=()=>{cartL=[];lCart()};
 }
 async function fimL(){if($("ldesc"))descL=$("ldesc").value;
  if(!cartL.length)return;
  const b=$("lfim");b.disabled=true;b.textContent="Salvando...";
  const its=cartL.map(i=>({id:i.id,n:i.n,p:i.p,t:i.t,q:i.q}));{const dsc=Math.min(its.reduce((s,i)=>s+i.p*i.q,0),Math.max(0,num(descL)||0));if(dsc>0)its.push({id:null,n:"Desconto",p:-dsc,t:"-",q:1})}const total=its.reduce((s,i)=>s+i.p*i.q,0);
- const row={cliente_nome:cliL.trim()||"Venda na loja",itens:its,total,status:"concluida",concluido_em:new Date().toISOString(),custo:custoCalc(its),origem:"loja",pagamento:pagL};
+ const row={cliente_nome:cliL.trim()||"Venda na loja",cliente_tel:cliT.trim()||null,itens:its,total,status:"concluida",concluido_em:new Date().toISOString(),custo:custoCalc(its),origem:"loja",pagamento:pagL};
  const r=await db.from("pedidos").insert(row).select().single();
  if(r.error){console.error(r.error);alert("Erro ao registrar a venda. Confira se rodou o arquivo pedidos_loja.sql no Supabase. Se persistir, clique em Sair e entre de novo.");b.disabled=false;b.textContent="✅ Finalizar venda";return}
  pedidos.unshift(r.data);
  await baixa(its,1);
- cartL=[];cliL="";descL="";recL="";flashL="Venda registrada: "+brl(total)+" ("+pagL+")";
+ cartL=[];cliL="";cliT="";descL="";recL="";flashL="Venda registrada: "+brl(total)+" ("+pagL+")";
  base();
 }
 function lHoje(){
@@ -971,19 +977,33 @@ ${!tem||semDesp?`<div class="warn"><b>Falta um passo no Supabase (estoque e desp
 <div class="seg"><button data-go="caixa">+ Nova venda</button><button data-go="novo">+ Novo produto</button><button data-go="pedidos">Ver pedidos</button><button id="bk">⬇ Backup</button></div>
 <div class="box"><h2>Estoque baixo<small>até ${LIM} peças</small></h2>${bx.map(x=>`<div class="vr">${thumb(x.p)}<div class="inf"><b>${esc(x.p.nome)}</b><span>Tamanho ${esc(x.t)}</span></div><b class="${x.e===0?"low":""}">${x.e===0?"Esgotado":x.e+" restam"}</b></div>`).join("")||`<p class="vazio3">Nada em falta. Controle o estoque ao editar cada produto.</p>`}</div>`;
  if($("cp"))$("cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(SQL_NOVO);$("cp").textContent="Copiado!"};
+ $("vend").insertAdjacentHTML("beforeend",'<div id="resumo"></div>');resumoUI();
  $("bk").onclick=backup;
  $("vend").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;aba=g==="novo"?"produtos":g;sel=null;base();if(g==="novo")abrir("novo")});
 }
+var fCli="todos";const cliAb=new Set();
 function clientesUI(){
- const m={};pedidos.forEach(o=>{const k=String(o.cliente_tel||"").replace(/\D/g,"");if(!k)return;const c=m[k]||(m[k]={tel:o.cliente_tel,nome:o.cliente_nome,n:0,tot:0,ult:o.criado});
-  if(o.status==="concluida"){c.n++;c.tot+=Number(o.total)||0}if(new Date(o.criado)>new Date(c.ult)){c.ult=o.criado;c.nome=o.cliente_nome}});
- const l=Object.values(m).sort((a,b)=>b.tot-a.tot);
- $("vend").innerHTML=`<h1>Clientes</h1><p class="sub">Quem já pediu pelo site (com telefone), ordenado por quanto comprou em vendas concluídas.</p>${semPed?AVISO_SQL:""}<div class="box"><h2>Clientes<small>${l.length}</small></h2>${l.map(c=>`<div class="vr"><div class="inf"><b>${esc(c.nome)}</b><span>${esc(c.tel)} · último pedido ${new Date(c.ult).toLocaleDateString("pt-BR")}</span></div><div style="text-align:right"><b>${brl(c.tot)}</b><br><span style="color:var(--mut);font-size:.8rem">${c.n} ${c.n===1?"compra":"compras"}</span></div><a class="sec" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(wa(c.tel))}" aria-label="Chamar no WhatsApp">💬</a></div>`).join("")||`<p class="vazio3">Nenhum cliente ainda.</p>`}</div>`;
+ const m={};
+ pedidos.forEach(o=>{let t=String(o.cliente_tel||"").replace(/\D/g,"");if(t.length>11&&t.startsWith("55"))t=t.slice(2);
+  const nome=String(o.cliente_nome||"").trim();if(!t&&(!nome||nome==="Venda na loja"))return;
+  const k=t||"n:"+nome.toLowerCase(),c=m[k]||(m[k]={k,tel:"",nome,n:0,tot:0,ult:o.criado,h:[]});
+  c.h.push(o);if(t)c.tel=o.cliente_tel;
+  if(o.status==="concluida"){c.n++;c.tot+=Number(o.total)||0}
+  if(new Date(o.criado)>=new Date(c.ult)){c.ult=o.criado;c.nome=nome}});
+ const todos=Object.values(m).sort((a,b)=>new Date(b.ult)-new Date(a.ult));
+ const seg=[["todos","Todos",()=>true],["comprou","Já compraram",c=>c.n>0],["possivel","Possíveis compradores",c=>!c.n]];
+ const l=todos.filter(seg.find(s=>s[0]===fCli)[2]);
+ const hist=c=>c.h.slice().sort((a,b)=>new Date(b.criado)-new Date(a.criado)).map(o=>`<div style="padding:10px 18px;border-top:1px dashed var(--line)">${PILL[o.status]||""} <b>${brl(Number(o.total))}</b> <span style="color:var(--mut);font-size:.82rem">${new Date(o.criado).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</span><div style="font-size:.86rem;margin-top:4px">${itensDe(o).map(i=>esc(i.q)+"x "+esc(i.n)+(i.t==="-"||i.t==="Único"?"":" ("+esc(i.t)+")")).join(", ")}</div></div>`).join("");
+ $("vend").innerHTML=`<h1>Clientes</h1><p class="sub">Toque na pessoa para ver o histórico. Para marcar se vendeu ou não, use a aba Vendas.</p>${semPed?AVISO_SQL:""}
+<div class="seg">${seg.map(([k,t,f])=>`<button data-c="${k}" class="${fCli===k?"on":""}">${t} (${todos.filter(f).length})</button>`).join("")}</div>
+<div class="box"><h2>Clientes<small>${l.length}</small></h2>${l.map(c=>`<details data-k="${esc(c.k)}"${cliAb.has(c.k)?" open":""} style="border-top:1px solid var(--line)"><summary class="vr" style="cursor:pointer;border:0"><div class="inf"><b>${esc(c.nome)}</b><span>${esc(c.tel||"sem telefone")} · último pedido ${new Date(c.ult).toLocaleDateString("pt-BR")}</span></div><div style="text-align:right"><b>${brl(c.tot)}</b><br><span style="color:var(--mut);font-size:.8rem">${c.n} de ${c.h.length} ${c.h.length===1?"pedido vendido":"pedidos vendidos"}</span></div>${c.tel?`<a class="sec" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(wa(c.tel))}" aria-label="Chamar no WhatsApp">💬</a>`:""}</summary>${hist(c)}</details>`).join("")||`<p class="vazio3">Nenhum cliente aqui.</p>`}</div>`;
+ $("vend").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{fCli=b.dataset.c;clientesUI()});
+ $("vend").querySelectorAll("details").forEach(d=>d.ontoggle=()=>{d.open?cliAb.add(d.dataset.k):cliAb.delete(d.dataset.k)});
 }
 function despBox(){return `<div class="box"><h2>Despesas<small>aluguel, embalagem, frete, anúncios...</small></h2>${semDesp?`<div class="warn" style="margin:14px 18px 0">Falta rodar o SQL novo (veja a tela Início).</div>`:""}<div class="vr" style="flex-wrap:wrap"><input id="dd" placeholder="Descrição" style="flex:2;min-width:140px"><input id="dv" inputmode="decimal" placeholder="Valor" style="flex:1;min-width:80px"><input id="dt" type="date" value="${dk(new Date())}" style="flex:1;min-width:130px"><button class="pri" id="da"${semDesp?" disabled":""}>Adicionar</button></div>${despesas.slice(0,30).map(x=>`<div class="vr"><div class="inf"><b>${esc(x.descricao)}</b><span>${esc(String(x.data).split("-").reverse().join("/"))}</span></div><b>${brl(Number(x.valor))}</b><button class="sec" data-xd="${esc(x.id)}" aria-label="Excluir despesa">×</button></div>`).join("")}</div>`}
 function despBind(){const a=$("da");if(!a)return;
- a.onclick=async()=>{const v=num($("dv").value),t=$("dd").value.trim();if(!t||isNaN(v)||v<=0){alert("Preencha a descrição e um valor válido, ex: 120,00");return}const r=await db.from("despesas").insert({descricao:t,valor:v,data:$("dt").value||dk(new Date())}).select().single();if(r.error){alert("Erro ao salvar a despesa. Rode o SQL da tela Início.");return}despesas.unshift(r.data);lucroUI()};
- $("vend").querySelectorAll("[data-xd]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir esta despesa?"))return;const r=await db.from("despesas").delete().eq("id",b.dataset.xd);if(r.error){alert("Erro ao excluir.");return}despesas=despesas.filter(x=>String(x.id)!==b.dataset.xd);lucroUI()})}
+ a.onclick=async()=>{const v=num($("dv").value),t=$("dd").value.trim();if(!t||isNaN(v)||v<=0){alert("Preencha a descrição e um valor válido, ex: 120,00");return}const r=await db.from("despesas").insert({descricao:t,valor:v,data:$("dt").value||dk(new Date())}).select().single();if(r.error){alert("Erro ao salvar a despesa. Rode o SQL da tela Início.");return}despesas.unshift(r.data);custosUI()};
+ $("painel").querySelectorAll("[data-xd]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir esta despesa?"))return;const r=await db.from("despesas").delete().eq("id",b.dataset.xd);if(r.error){alert("Erro ao excluir.");return}despesas=despesas.filter(x=>String(x.id)!==b.dataset.xd);custosUI()})}
 function bip(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
 // pedidos novos: confere a cada 5 segundos (e na hora, se o tempo real do Supabase estiver ligado)
 const sigPed=l=>l.slice(0,30).map(o=>o.id+":"+o.status).join();
@@ -996,7 +1016,7 @@ async function atualizaPed(forcar){
   const antes=new Set(pedidos.map(o=>String(o.id))),novo=r.data.some(o=>!antes.has(String(o.id)));
   await carregaPed();
   const em=document.querySelector('.nv[data-a="pedidos"] em');if(em)em.textContent=pedidos.filter(o=>o.status==="pendente").length;
-  if(aba==="pedidos")pedidosUI();else if(aba==="inicio")inicioUI();
+  if(aba==="pedidos")pedidosUI();else if(aba==="inicio")inicioUI();else if(aba==="clientes")clientesUI();
   if(novo)bip();
  }finally{buscandoPed=false}
 }
@@ -1093,7 +1113,7 @@ ${semCup?`<div class="warn"><b>Falta um passo no Supabase.</b> Cole no SQL Edito
  document.querySelectorAll("[data-kx]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este cupom?"))return;const r=await db.from("cupons").delete().eq("codigo",b.dataset.kx);if(r.error){alert("Erro ao excluir.");return}cupons=cupons.filter(x=>x.codigo!==b.dataset.kx);cupomUI()});
 }
 function fundo(nome){const n=String(nome||LOJA||"").toUpperCase(),t=esc2((n+" ").repeat(Math.ceil(120/(n.length+1))));return `<div class="fundo" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<div class="fx${i%2?" inv":""}">${t}</div>`).join("")}</div>`}
-const PASSOS=[["","Vamos conhecer o painel","Em poucos passos mostro onde fica cada coisa. Leva menos de um minuto."],["inicio","Início","O resumo do dia: vendas, pedidos pendentes, lucro do mês e o que está acabando no estoque."],["produtos","Produtos","Cadastre suas peças com fotos, preço, tamanhos e quantidade em estoque. A primeira foto vira a capa na loja."],["caixa","Caixa","Vendeu na loja física? Registre aqui no lugar do caderno. A venda entra no lucro sozinha."],["pedidos","Vendas","Os pedidos que os clientes mandam pelo WhatsApp chegam aqui. Toque em ✅ quando fechar e em ❌ se não deu certo."],["lucro","Lucro","Veja quanto entrou, quanto custou e quanto sobrou. Cadastre o custo de cada peça para o cálculo ficar certo."],["promo","Promoções","Crie preços promocionais e cupons de desconto para atrair clientes."],["config","Configurações","Comece por aqui: coloque o WhatsApp, a logo e escolha o tema. Lá também está o link da sua loja para divulgar."]];
+const PASSOS=[["","Vamos conhecer o painel","Em poucos passos mostro onde fica cada coisa. Leva menos de um minuto."],["inicio","Início","O resumo do dia: vendas, pedidos pendentes, lucro do mês e o que está acabando no estoque."],["produtos","Produtos","Cadastre suas peças com fotos, preço, tamanhos e quantidade em estoque. A primeira foto vira a capa na loja."],["caixa","Caixa","Vendeu na loja física? Registre aqui no lugar do caderno. A venda entra no lucro sozinha."],["pedidos","Vendas","Os pedidos que os clientes mandam pelo WhatsApp chegam aqui. Toque em ✅ quando fechar e em ❌ se não deu certo."],["promo","Promoções","Crie preços promocionais e cupons de desconto para atrair clientes."],["config","Configurações","Comece por aqui: coloque o WhatsApp, a logo e escolha o tema. Lá também está o link da sua loja para divulgar."]];
 function tourPainel(){
  let i=0;const c=document.createElement("div");c.className="tr";c.setAttribute("role","dialog");document.body.appendChild(c);
  const lim=()=>document.querySelectorAll(".tr-on").forEach(e=>e.classList.remove("tr-on")),fim=()=>{lim();c.remove()},
