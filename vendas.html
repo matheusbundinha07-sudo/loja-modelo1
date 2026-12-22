@@ -22,13 +22,14 @@ a.sec{color:#c99bff}
 <div class="marca">Shop<b>Speed</b></div>
 <div class="barra"><i id="bar"></i></div>
 
-<section class="on"><h1>Sua loja está pronta para vender mais organizada?</h1><p>Responda 3 perguntas rápidas e veja como funciona.</p><button data-r="inicio">Começar</button></section>
-
-<section><h1>Como você vende hoje?</h1><button data-r="WhatsApp">Pelo WhatsApp</button><button data-r="Instagram">Pelo Instagram</button><button data-r="Loja física">Em loja física</button><button data-r="Ainda não vendo">Ainda não vendo</button></section>
+<section class="on"><h1>Como você vende hoje?</h1><p>3 perguntas rápidas para liberar seu acesso à demonstração.</p><button data-r="WhatsApp">Pelo WhatsApp</button><button data-r="Instagram">Pelo Instagram</button><button data-r="Loja física">Em loja física</button><button data-r="Ainda não vendo">Ainda não vendo</button></section>
 
 <section><h1>O que mais atrapalha?</h1><button data-r="mandar fotos">Mandar foto e preço toda hora</button><button data-r="controlar pedidos">Controlar os pedidos</button><button data-r="controlar estoque">Controlar o estoque</button><button data-r="passar confiança">Passar mais confiança</button></section>
 
 <section><h1>Quantos produtos você tem?</h1><button data-r="até 20">Até 20</button><button data-r="de 21 a 100">De 21 a 100</button><button data-r="mais de 100">Mais de 100</button></section>
+
+<section><h1>🔓 Você acaba de liberar acesso exclusivo</h1><p id="msg"></p>
+<button class="cta" id="entrar">Ver a demonstração</button></section>
 
 <section><h1>Veja como a ShopSpeed funciona</h1>
 <video id="vid" src="video.mp4" controls playsinline preload="metadata"></video>
@@ -38,31 +39,41 @@ a.sec{color:#c99bff}
 <ul><li>Catálogo com o nome e as cores da sua loja</li><li>Pedidos chegam no seu WhatsApp</li><li>Controle de produtos, estoque e vendas</li></ul>
 <div class="preco" id="preco"></div><p id="teste"></p>
 <a class="cta" id="cta" target="_blank" rel="noopener">Quero minha loja</a>
-<a class="sec" href="/">Ver loja de exemplo</a></section>
+<a class="sec" id="exemplo" target="_blank" rel="noopener" hidden>Ver loja de exemplo</a></section>
 </main>
 <script>
 // ===== PREENCHA AQUI =====
 var WHATSAPP="55DDNUMERO";   // ex.: 5532999999999
 var PRECO="R$ 39/mês";
 var TESTE="7 dias grátis para testar";  // deixe "" se não for oferecer
+var LOJA_EXEMPLO="";         // link de uma loja pronta, ex.: "/minha-loja-teste"
+var PIXEL_ID="";             // número do Pixel da Meta
 // =========================
+if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",PIXEL_ID);fbq("track","PageView")}
 var telas=document.querySelectorAll("section"),i=0,resp=[];
+var $=function(id){return document.getElementById(id)};
+var AJUDA={"mandar fotos":"parar de mandar foto e preço toda hora","controlar pedidos":"organizar seus pedidos","controlar estoque":"controlar seu estoque","passar confiança":"passar mais confiança"};
 function ev(n){if(window.fbq)fbq("trackCustom",n)}
 function vai(){
   telas.forEach(function(s,k){s.classList.toggle("on",k===i)});
-  document.getElementById("bar").style.width=(i/(telas.length-1)*100)+"%";
+  $("bar").style.width=(i/(telas.length-1)*100)+"%";
   scrollTo(0,0);
 }
 document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){
-  if(b.dataset.r!=="inicio")resp.push(b.dataset.r);
-  i++;vai();if(i===4)ev("QuizCompleto");
+  resp[i]=b.dataset.r;
+  i++;vai();
+  if(i===3){
+    $("msg").textContent="Veja como a ShopSpeed ajuda você a "+AJUDA[resp[1]]+".";
+    ev("QuizCompleto");if(window.fbq)fbq("track","Lead");
+  }
 }});
-document.getElementById("ver").onclick=function(){
-  document.getElementById("vid").pause();i++;vai();ev("ViuOferta");
-};
-document.getElementById("preco").textContent=PRECO;
-document.getElementById("teste").textContent=TESTE;
-document.getElementById("cta").onclick=function(){
+$("entrar").onclick=function(){i++;vai()};
+$("vid").onerror=function(){this.hidden=true};
+$("ver").onclick=function(){$("vid").pause();i++;vai();ev("ViuOferta")};
+$("preco").textContent=PRECO;
+$("teste").textContent=TESTE;
+if(LOJA_EXEMPLO){$("exemplo").href=LOJA_EXEMPLO;$("exemplo").hidden=false}
+$("cta").onclick=function(){
   if(window.fbq)fbq("track","Contact");
   this.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Quero minha loja na ShopSpeed.\nVendo: "+resp[0]+"\nDificuldade: "+resp[1]+"\nProdutos: "+resp[2]);
 };
