@@ -14,6 +14,7 @@ section{display:none}section.on{display:block;animation:e .4s both}@keyframes e{
 h1{font-size:1.8rem;line-height:1.15}p{color:#ddd0f5}
 button,.cta{display:block;width:100%;margin:12px 0;padding:16px;border:1px solid #7c4bd1;border-radius:14px;background:#22104a;color:#fff;font:700 1rem system-ui,sans-serif;cursor:pointer;text-decoration:none}
 button:hover{border-color:#c99bff}
+#ver:disabled{opacity:.45;cursor:default;border-color:#7c4bd1}
 .cta{background:#9333ea;border:0;font-size:1.15rem}
 video{width:100%;max-height:65vh;border-radius:18px;background:#000}
 .preco{font-size:2.4rem;font-weight:800;margin:8px 0}
@@ -44,8 +45,10 @@ a.sec{color:#c99bff}
 <button class="cta" id="entrar">Ver a demonstração</button></section>
 
 <section><h1>Veja como a ShopSpeed funciona</h1>
+<p>Sua loja online com pedidos no WhatsApp e um painel para controlar produtos, vendas e lucro.</p>
 <video id="vid" src="video.mp4" controls playsinline preload="metadata"></video>
-<button id="ver">Conhecer o sistema</button></section>
+<p id="aviso" aria-live="polite">Veja como funciona, você pode continuar em <b id="seg">4</b>...</p>
+<button id="ver" disabled>Continuar</button></section>
 
 <section><h1>Sua loja online e o controle do seu negócio</h1>
 <p>A ShopSpeed é um site com a cara da sua loja: o cliente vê os produtos e manda o pedido no seu WhatsApp. Você controla tudo por um painel.</p>
@@ -88,7 +91,18 @@ document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){
     ev("QuizCompleto");if(window.fbq)fbq("track","Lead");
   }
 }});
-$("entrar").onclick=function(){i++;vai()};
+$("entrar").onclick=function(){
+  i++;vai();
+  var v=$("vid"),s=4;
+  v.muted=true;
+  var p=v.play();if(p)p.catch(function(){});
+  var t=setInterval(function(){
+    if(--s>0){$("seg").textContent=s;return}
+    clearInterval(t);
+    $("aviso").hidden=true;
+    $("ver").disabled=false;
+  },1000);
+};
 $("vid").onerror=function(){this.hidden=true};
 $("ver").onclick=function(){$("vid").pause();i++;vai();ev("ViuOferta")};
 if(LOJA_EXEMPLO){$("exemplo").href=LOJA_EXEMPLO;$("exemplo").hidden=false}
