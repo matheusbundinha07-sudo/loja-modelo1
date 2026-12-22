@@ -18,16 +18,18 @@ button:hover{border-color:#c99bff}
 video{width:100%;max-height:65vh;border-radius:18px;background:#000}
 .preco{font-size:2.4rem;font-weight:800;margin:8px 0}
 ul{text-align:left;padding-left:20px}
+.prints{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}.prints img{flex:0 0 70%;width:70%;height:auto;align-self:flex-start;border-radius:14px;scroll-snap-align:center}
+.cta.duv{background:transparent;border:1px solid #7c4bd1}
 a.sec{color:#c99bff}
 </style></head><body><main>
 <div class="marca">Shop<b>Speed</b></div>
 <div class="barra"><i id="bar"></i></div>
 
-<section class="on"><h1>Como você vende hoje?</h1><p>3 perguntas rápidas para liberar seu acesso à demonstração.</p><button data-r="WhatsApp">Pelo WhatsApp</button><button data-r="Instagram">Pelo Instagram</button><button data-r="Loja física">Em loja física</button><button data-r="Ainda não vendo">Ainda não vendo</button></section>
+<section class="on"><h1>Como o seu negócio vende hoje?</h1><p>Seu esforço merece resultado. Responda 3 perguntas sobre a sua loja.</p><button data-r="No WhatsApp e Instagram, no braço">No WhatsApp e Instagram, no braço</button><button data-r="Na loja física, e quero vender online também">Na loja física, e quero vender online também</button><button data-r="Já vendo online, mas é tudo bagunçado">Já vendo online, mas é tudo bagunçado</button><button data-r="Estou começando agora">Estou começando agora</button></section>
 
-<section><h1>O que mais atrapalha?</h1><button data-r="mandar fotos">Mandar foto e preço toda hora</button><button data-r="controlar pedidos">Controlar os pedidos</button><button data-r="controlar estoque">Controlar o estoque</button><button data-r="passar confiança">Passar mais confiança</button></section>
+<section><h1>Você sente que está lucrando o que deveria?</h1><button data-r="Trabalho muito e sobra pouco">Trabalho muito e sobra pouco</button><button data-r="Pra ser sincero, nem sei quanto sobra">Pra ser sincero, nem sei quanto sobra</button><button data-r="Lucro, mas sei que dá pra mais">Lucro, mas sei que dá pra mais</button><button data-r="Vai bem, e quero crescer">Vai bem, e quero crescer</button></section>
 
-<section><h1>Quantos produtos você tem?</h1><button data-r="até 20">Até 20</button><button data-r="de 21 a 100">De 21 a 100</button><button data-r="mais de 100">Mais de 100</button></section>
+<section><h1>O que você mais quer mudar no seu negócio?</h1><button data-r="Saber pra onde vai o meu dinheiro">Saber pra onde vai o meu dinheiro</button><button data-r="Não perder cliente por demora">Não perder cliente por demora</button><button data-r="Ter pedidos e estoque sob controle">Ter pedidos e estoque sob controle</button><button data-r="Passar imagem de loja profissional">Passar imagem de loja profissional</button></section>
 
 <section><h1>🔓 Você acaba de liberar acesso exclusivo</h1><p id="msg"></p>
 <button class="cta" id="entrar">Ver a demonstração</button></section>
@@ -37,9 +39,11 @@ a.sec{color:#c99bff}
 <button id="ver">Quero ver a oferta</button></section>
 
 <section><h1>Sua loja online, organizada em um só lugar</h1>
-<ul><li>Catálogo com o nome e as cores da sua loja</li><li>Pedidos chegam no seu WhatsApp</li><li>Controle de produtos, estoque e vendas</li></ul>
+<p>Com a ShopSpeed você mostra seus produtos em um catálogo com a cara da sua loja, recebe os pedidos no WhatsApp e acompanha estoque e vendas no painel.</p>
+<div class="prints"><img src="/print1.png" alt="Catálogo da loja" onerror="this.remove()"><img src="/print2.png" alt="Carrinho e pedido" onerror="this.remove()"><img src="/print3.png" alt="Painel de controle" onerror="this.remove()"></div>
 <div class="preco" id="preco"></div><p id="teste"></p>
-<a class="cta" id="cta" target="_blank" rel="noopener">Quero minha loja</a>
+<a class="cta" id="cta" target="_blank" rel="noopener">Quero meu acesso exclusivo</a>
+<a class="cta duv" id="duv" target="_blank" rel="noopener">Tenho dúvidas</a>
 <a class="sec" id="exemplo" target="_blank" rel="noopener" hidden>Ver loja de exemplo</a></section>
 </main>
 <script>
@@ -47,13 +51,15 @@ a.sec{color:#c99bff}
 var WHATSAPP="55DDNUMERO";   // ex.: 5532999999999
 var PRECO="R$ 39/mês";
 var TESTE="7 dias grátis para testar";  // deixe "" se não for oferecer
+var LINK_ACESSO="https://pay.kirvano.com/ba496455-5895-42e4-87d5-2aacc6604f4c";          // link do botão "Quero meu acesso exclusivo"
+var LINK_DUVIDAS="";         // link do botão "Tenho dúvidas"
 var LOJA_EXEMPLO="";         // link de uma loja pronta, ex.: "/minha-loja-teste"
 var PIXEL_ID="";             // número do Pixel da Meta
 // =========================
 if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",PIXEL_ID);fbq("track","PageView")}
 var telas=document.querySelectorAll("section"),i=0,resp=[];
 var $=function(id){return document.getElementById(id)};
-var AJUDA={"mandar fotos":"parar de mandar foto e preço toda hora","controlar pedidos":"organizar seus pedidos","controlar estoque":"controlar seu estoque","passar confiança":"passar mais confiança"};
+var AJUDA={"Saber pra onde vai o meu dinheiro":"enxergar pra onde vai o seu dinheiro","Não perder cliente por demora":"atender mais rápido e perder menos clientes","Ter pedidos e estoque sob controle":"colocar pedidos e estoque sob controle","Passar imagem de loja profissional":"passar a imagem de uma loja profissional"};
 function ev(n){if(window.fbq)fbq("trackCustom",n)}
 function vai(){
   telas.forEach(function(s,k){s.classList.toggle("on",k===i)});
@@ -64,7 +70,7 @@ document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){
   resp[i]=b.dataset.r;
   i++;vai();
   if(i===3){
-    $("msg").textContent="Veja como a ShopSpeed ajuda você a "+AJUDA[resp[1]]+".";
+    $("msg").textContent="Seu negócio merece esse cuidado. Veja como a ShopSpeed ajuda você a "+AJUDA[resp[2]]+".";
     ev("QuizCompleto");if(window.fbq)fbq("track","Lead");
   }
 }});
@@ -74,8 +80,14 @@ $("ver").onclick=function(){$("vid").pause();i++;vai();ev("ViuOferta")};
 $("preco").textContent=PRECO;
 $("teste").textContent=TESTE;
 if(LOJA_EXEMPLO){$("exemplo").href=LOJA_EXEMPLO;$("exemplo").hidden=false}
-$("cta").onclick=function(){
-  if(window.fbq)fbq("track","Contact");
-  this.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Quero minha loja na ShopSpeed.\nVendo: "+resp[0]+"\nDificuldade: "+resp[1]+"\nProdutos: "+resp[2]);
-};
+function botao(id,link,texto){
+  $(id).onclick=function(){
+    if(window.fbq)fbq("track",id==="cta"?"InitiateCheckout":"Contact");
+    var destino=link&&new URL(link);
+    if(destino)new URLSearchParams(location.search).forEach(function(v,k){destino.searchParams.set(k,v)});
+    this.href=destino||"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(texto+"\nComo vendo: "+resp[0]+"\nSobre o lucro: "+resp[1]+"\nQuero mudar: "+resp[2]);
+  };
+}
+botao("cta",LINK_ACESSO,"Quero meu acesso exclusivo à ShopSpeed.");
+botao("duv",LINK_DUVIDAS,"Tenho dúvidas sobre a ShopSpeed.");
 </script></body></html>
