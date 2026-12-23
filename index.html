@@ -36,42 +36,10 @@ n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
 (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','1189863956748352');
-
+fbq('init','1443073903435122');
+fbq('track','PageView');
 </script>
-</head><body>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1189863956748352&ev=PageView&noscript=1"/></noscript><script>
-function trackMetaEvent(eventName) {
-  var eventId = (window.crypto && crypto.randomUUID)
-    ? crypto.randomUUID()
-    : ("ss_" + Date.now() + "_" + Math.random().toString(36).slice(2));
-  if (window.fbq) {
-    var standard = ["PageView", "Lead", "InitiateCheckout", "Contact"].indexOf(eventName) !== -1;
-    if (standard) fbq("track", eventName, {}, { eventID: eventId });
-    else fbq("trackCustom", eventName, {}, { eventID: eventId });
-  }
-
-  function cookieValue(name) {
-    var match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "=([^;]*)"));
-    return match ? decodeURIComponent(match[1]) : "";
-  }
-
-  fetch("/api/meta-event", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    keepalive: true,
-    body: JSON.stringify({
-      eventName: eventName,
-      eventId: eventId,
-      eventSourceUrl: location.href,
-      fbp: cookieValue("_fbp"),
-      fbc: cookieValue("_fbc")
-    })
-  }).catch(function () {});
-}
-</script>
-<script>trackMetaEvent("PageView");</script>
-<main>
+</head><body><main>
 <div class="vagas"></div>
 <div class="marca">Shop<b>Speed</b></div>
 <div class="barra"><i id="bar"></i></div>
@@ -114,7 +82,7 @@ var WHATSAPP="55DDNUMERO";   // ex.: 5532999999999
 var LINK_ACESSO="https://pay.kirvano.com/db2b9be3-03a1-475c-939c-006ad7b29c6a";          // link do botão "Quero meu acesso exclusivo"
 var LINK_DUVIDAS="https://t.me/ShopSpeedSuporte_bot";         // link do botão "Tenho dúvidas"
 var LOJA_EXEMPLO="";         // link de uma loja pronta, ex.: "/minha-loja-teste"
-var PIXEL_ID="1189863956748352";             // número do Pixel da Meta
+var PIXEL_ID="1443073903435122";             // número do Pixel da Meta
 var VAGAS=0;                 // vagas que você REALMENTE tem, ex.: 3 (0 esconde o aviso)
 var FIM_OFERTA="";           // fim REAL da oferta, ex.: "2026-12-31T23:59:00-03:00" (vazio esconde)
 // =========================
@@ -122,7 +90,7 @@ var FIM_OFERTA="";           // fim REAL da oferta, ex.: "2026-12-31T23:59:00-03
 var telas=document.querySelectorAll("section"),i=0,resp=[];
 var $=function(id){return document.getElementById(id)};
 var AJUDA={"Saber pra onde vai o meu dinheiro":"enxergar pra onde vai o seu dinheiro","Não perder cliente por demora":"atender mais rápido e perder menos clientes","Ter pedidos e estoque sob controle":"colocar pedidos e estoque sob controle","Passar imagem de loja profissional":"passar a imagem de uma loja profissional"};
-function ev(n){trackMetaEvent(n)}
+function ev(n){if(window.fbq)fbq("trackCustom",n)}
 function vai(){
   telas.forEach(function(s,k){s.classList.toggle("on",k===i)});
   $("bar").style.width=(i/(telas.length-1)*100)+"%";
@@ -133,7 +101,7 @@ document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){
   i++;vai();
   if(i===3){
     $("msg").textContent="Seu negócio merece esse cuidado. Veja como a ShopSpeed ajuda você a "+AJUDA[resp[2]]+".";
-    ev("QuizCompleto");trackMetaEvent("Lead");
+    ev("QuizCompleto");if(window.fbq)fbq("track","Lead");
   }
 }});
 $("entrar").onclick=function(){
@@ -159,7 +127,7 @@ $("ver").onclick=function(){$("vid").pause();i++;vai();ev("ViuOferta")};
 if(LOJA_EXEMPLO){$("exemplo").href=LOJA_EXEMPLO;$("exemplo").hidden=false}
 function botao(id,link,texto){
   $(id).onclick=function(){
-    if(id==="cta")trackMetaEvent("InitiateCheckout");else trackMetaEvent("Contact");
+    if(window.fbq)fbq("track",id==="cta"?"InitiateCheckout":"Contact");
     var destino=link&&new URL(link);
     if(destino)new URLSearchParams(location.search).forEach(function(v,k){destino.searchParams.set(k,v)});
     this.href=destino||"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(texto+"\nComo vendo: "+resp[0]+"\nSobre o lucro: "+resp[1]+"\nQuero mudar: "+resp[2]);
