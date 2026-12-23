@@ -80,7 +80,7 @@ fbq('track','PageView');
 <script>
 // ===== PREENCHA AQUI =====
 var WHATSAPP="55DDNUMERO";   // ex.: 5532999999999
-var LINK_ACESSO="https://shopspeed.vercel.app/";          // link do botão "Quero meu acesso exclusivo"
+var LINK_ACESSO="https://pay.kirvano.com/db2b9be3-03a1-475c-939c-006ad7b29c6a";          // link do botão "Quero meu acesso exclusivo"
 var LINK_DUVIDAS="https://t.me/ShopSpeedSuporte_bot";         // link do botão "Tenho dúvidas"
 var LOJA_EXEMPLO="";         // link de uma loja pronta, ex.: "/minha-loja-teste"
 var PIXEL_ID="1189863956748352";             // número do Pixel da Meta
@@ -128,7 +128,7 @@ $("ver").onclick=function(){$("vid").pause();i++;vai();ev("ViuOferta")};
 if(LOJA_EXEMPLO){$("exemplo").href=LOJA_EXEMPLO;$("exemplo").hidden=false}
 function botao(id,link,texto){
   $(id).onclick=function(){
-    if(window.fbq){if(id==="cta")fbq("trackCustom","Clique_Botao_Principal");else fbq("track","Contact");}
+    if(window.fbq){if(id==="cta")fbq("track","InitiateCheckout");else fbq("track","Contact");}
     var destino=link&&new URL(link);
     if(destino)new URLSearchParams(location.search).forEach(function(v,k){destino.searchParams.set(k,v)});
     this.href=destino||"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(texto+"\nComo vendo: "+resp[0]+"\nSobre o lucro: "+resp[1]+"\nQuero mudar: "+resp[2]);
