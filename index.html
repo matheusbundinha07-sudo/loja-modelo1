@@ -30,7 +30,16 @@ a.sec{color:#c99bff}
 .lista{list-style:none;padding:0}.lista li{margin:8px 0;padding:13px 16px;border-radius:12px;background:#22104a;border:1px solid #7c4bd1}
 .lista li:before{content:"✓ ";color:#4ade80;font-weight:800}
 .espera li{opacity:.3;transition:opacity .4s}.espera li.ok{opacity:1}.espera li:not(.ok):before{content:"… "}
-</style></head><body><main>
+</style><script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1443073903435122');
+fbq('track','PageView');
+</script>
+</head><body><main>
 <div class="vagas"></div>
 <div class="marca">Shop<b>Speed</b></div>
 <div class="barra"><i id="bar"></i></div>
@@ -77,7 +86,7 @@ var PIXEL_ID="1443073903435122";             // número do Pixel da Meta
 var VAGAS=0;                 // vagas que você REALMENTE tem, ex.: 3 (0 esconde o aviso)
 var FIM_OFERTA="";           // fim REAL da oferta, ex.: "2026-12-31T23:59:00-03:00" (vazio esconde)
 // =========================
-if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",PIXEL_ID);fbq("track","PageView")}
+// O Pixel da Meta foi inicializado antecipadamente no <head>.
 var telas=document.querySelectorAll("section"),i=0,resp=[];
 var $=function(id){return document.getElementById(id)};
 var AJUDA={"Saber pra onde vai o meu dinheiro":"enxergar pra onde vai o seu dinheiro","Não perder cliente por demora":"atender mais rápido e perder menos clientes","Ter pedidos e estoque sob controle":"colocar pedidos e estoque sob controle","Passar imagem de loja profissional":"passar a imagem de uma loja profissional"};
